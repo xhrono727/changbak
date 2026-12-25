@@ -82,7 +82,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   const [skyFail, setSkyFail] = useState(false);
 
   const canvas = useRef<HTMLCanvasElement>(null);
-  const motion = useRef(0.1);
+  const motion = useRef(0);
   const told = useRef(new Set<string>());
   const m = Math.max(trip.dep, Math.min(trip.arr, minute));
   const km = kmAt(line, trip, m);

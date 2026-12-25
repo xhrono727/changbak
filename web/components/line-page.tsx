@@ -4,6 +4,7 @@ import { weekLabel } from "../lib/genrank";
 import { clock, parseClock, typicalMinutes } from "../lib/line";
 import Notice from "./notice";
 import Ride from "./ride";
+import Saved from "./saved";
 import TopThree from "./top-three";
 
 export type Query = Record<string, string | string[] | undefined>;
@@ -35,6 +36,7 @@ export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }
       <nav className="lines" aria-label="노선">
         {lines.map((l) => <Link key={l.slug} href={`/line/${l.slug}`} aria-current={l.slug === slug ? "page" : undefined}>{l.name}</Link>)}
       </nav>
+      <Saved />
       {!res.ok && <Notice reason={res.reason} />}
       <Ride
         key={`${slug}-${res.ok}`}

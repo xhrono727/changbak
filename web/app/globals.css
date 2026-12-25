@@ -1,89 +1,651 @@
-:root{--paper:#ece9de;--ink:#23302f;--soft:#5b6764;--line:#bfc1b5;--mark:#b8330f;--frame:#2c3938}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans),"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-header,main,footer{max-width:1040px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:baseline;padding-top:18px}
-a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-.mark{font:600 24px var(--serif);text-decoration:none}
-nav{display:flex;gap:18px;font-size:15px}
-h1,h2{font-family:var(--serif),serif;font-weight:600;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
-.intro{margin:26px 0 18px}
-h1{font-size:clamp(28px,5.4vw,46px);margin:0 0 8px}
-.intro p{margin:0;max-width:38em;color:var(--soft)}
-button,select,input{font:inherit;color:inherit}
-button,.do a,.go{display:inline-block;min-height:44px;padding:9px 16px;border:1px solid var(--ink);background:none;border-radius:3px;text-decoration:none;cursor:pointer}
-button.main{background:var(--ink);color:var(--paper)}
-button:disabled{opacity:.4;cursor:default}
-:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
-.lines{gap:22px;margin-bottom:14px;font-size:17px;flex-wrap:wrap}.lines a{padding:4px 0;text-decoration:none;color:var(--soft)}.lines [aria-current]{color:var(--ink);font-weight:600;border-bottom:3px solid var(--mark)}
-.ticket{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
-.ticket label{display:block;padding:8px 10px 6px 0;min-width:0}
-.ticket label+label{padding-left:12px;border-left:1px dashed var(--line)}
-.ticket span{display:block;font-size:13px;color:var(--soft)}
-.ticket select,.ticket input{width:100%;min-width:0;height:38px;border:0;background:none;padding:0;font-size:18px;font-weight:600;border-radius:0}
-.hint{margin:8px 0 0;font-size:14px;color:var(--soft)}
-.answer{margin:16px 0 0}.answer h2{font-size:clamp(25px,4vw,36px);margin:0;color:var(--mark)}.answer p{margin:2px 0 0}
-.window{position:relative;margin:14px 0 0}
-.window canvas{display:block;width:100%;height:clamp(300px,46vw,470px);border:10px solid var(--frame);border-radius:30px;background:#d9e0de}
-.window figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:10px 2px 0}
-.window strong{font:600 21px/1.35 var(--serif)}
-.window figcaption span{font-size:14px;color:var(--soft);align-self:center;font-variant-numeric:tabular-nums}
-.overlay{position:absolute;inset:0 0 60px;display:grid;place-content:center;justify-items:center;text-align:center;padding:30px;margin:0}
-.sides{display:flex;margin-top:14px}
-.sides button{flex:1}
-.sides button+button{border-left:0}
-.sides button:first-child{border-radius:3px 0 0 3px}.sides button:last-child{border-radius:0 3px 3px 0}
-.sides [aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.rail{position:relative;margin:12px 0 0;height:78px}
-.rail svg{width:100%;height:48px;display:block}
-.rail .on{fill:var(--mark)}.rail .off{fill:#9da69f}.rail .night{fill:#cfcfc4}
-.rail .track{fill:#9da69f}.rail .tunnel{fill:var(--ink)}.rail .head{fill:var(--ink)}
-.rail input{position:absolute;inset:0 0 auto;width:100%;height:48px;margin:0;opacity:0;cursor:ew-resize}
-.rail:has(input:focus-visible) svg{outline:3px solid var(--mark);outline-offset:2px}
-.rail ol{list-style:none;margin:0;padding:0}
-.rail li{position:absolute;top:50px;font-size:13px;color:var(--soft);white-space:nowrap}
-.play{display:flex;gap:10px;flex-wrap:wrap}
-.say{min-height:1.6em;margin:8px 0 0;font-size:15px}
-.verdict{margin-top:34px;border-top:2px solid var(--ink)}
-.verdict h2{font-size:clamp(25px,4vw,36px);margin:16px 0 4px}
-.verdict>p{margin:0;max-width:42em}
-.table{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;margin-top:20px}
-.table h3{margin:0;padding-bottom:6px;font-size:16px;color:var(--soft)}
-.table [data-on] h3{color:var(--mark)}
-.table ul,.list{list-style:none;margin:0;padding:0}
-.table li{border-top:1px solid var(--line);padding:4px 0 8px}
-.table li button{display:grid;grid-template-columns:62px 1fr auto;align-items:baseline;width:100%;border:0;padding:6px 0 0;text-align:left;min-height:40px}
-.table time{font-variant-numeric:tabular-nums}
-.table b{font:600 21px var(--serif)}
-.table li span{font-size:14px;color:var(--soft)}
-.table li a{margin-left:62px;font-size:13px;color:var(--soft)}
-.table [data-night] b{color:var(--soft);font-weight:400}
-details{margin-top:10px;border-top:1px solid var(--line)}summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:15px;color:var(--soft)}
-.window figcaption a{flex-basis:100%;font-size:13px;color:var(--soft)}
-.top-three .list{margin:0}.top-three .list p{grid-column:1/-1;margin:0;font-size:15px}.hidden-list,main>.top-three{margin-top:44px;border-top:2px solid var(--ink)}.hidden-list h2,main>.top-three h2{font-size:clamp(22px,3.4vw,30px);margin:16px 0 4px}.hidden-list>p{margin:0 0 14px}
-.table .none{padding:12px 0;color:var(--soft)}
-.do{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.verdict .src,.src{font-size:14px;color:var(--soft);margin-top:20px}
-.notice{border-left:0;border-top:1px solid var(--mark);border-bottom:1px solid var(--mark);padding:10px 0;margin:0 0 16px}.notice p{margin:0}.notice button{margin-top:10px}
-.page{max-width:720px;padding:28px 0 0}
-.page h1{font-size:clamp(27px,5vw,40px)}
-.page h2{font-size:23px;margin:32px 0 6px}
-.list li{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:baseline;border-top:1px solid var(--line);padding:9px 0}
-.list li>a:first-child{font:600 20px var(--serif)}
-.list span{font-variant-numeric:tabular-nums}
-.list li>a:last-child{grid-column:1/-1;font-size:13px;color:var(--soft);justify-self:start}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:9px 8px 9px 0;border-top:1px solid var(--line)}th{font-size:14px;color:var(--soft);border-top:0}
-.section{margin:18px 0}.section svg{width:100%;height:auto;overflow:visible}
-.section text{font:14px var(--sans);fill:var(--ink)}.section .wall{fill:var(--mark);font-weight:600}
-.land{fill:#7d8a84}.sight{stroke:var(--mark);stroke-width:2}.eye{fill:var(--mark)}
-.section figcaption{font-size:14px;color:var(--soft)}
-footer{margin-top:56px;padding-bottom:40px;font-size:13px;color:var(--soft)}footer p{margin:2px 0}
-@media(max-width:620px){
-.ticket{grid-template-columns:repeat(6,1fr)}.ticket label{grid-column:span 3}.ticket label:nth-child(3){grid-column:1/-1}
-.ticket label:nth-child(3),.ticket label:nth-child(4){border-left:0;padding-left:0}.ticket label:nth-child(n+3){border-top:1px dashed var(--line)}
-.ticket select,.ticket input{font-size:16px}
-.window{margin-left:-10px;margin-right:-10px}.window figcaption{padding-inline:12px}.window canvas{border-width:7px;border-radius:24px}
-.rail li:not([data-end]){display:none}
-.play button,.do>*{flex:1 1 auto;text-align:center}.play button{flex-basis:40%}.play .main{flex-basis:100%}
-.table{grid-template-columns:1fr;gap:26px}}
+/*
+ * 창밖의 꾸밈 규칙
+ * 색: 기차표 종이, 산 먹색, 열차 창틀, 그리고 "지금 보이는 산"에만 쓰는 벽돌색 하나.
+ * 글꼴: 산 이름과 제목은 Hahmlet, 시각과 설명은 IBM Plex Sans KR.
+ * 나눔: 카드와 그림자 대신 기차표처럼 실선과 점선으로 나눈다. 둥근 모서리는 열차 창에만 쓴다.
+ * 휴대폰: 620px 이하 규칙은 맨 아래 @media 한 곳에 모았다.
+ */
+:root {
+  --paper: #ece9de;
+  --ink: #23302f;
+  --soft: #5b6764;
+  --line: #bfc1b5;
+  --mark: #b8330f;
+  --frame: #2c3938;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    16px/1.6 var(--sans),
+    "Apple SD Gothic Neo",
+    sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+header,
+main,
+footer {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 18px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.mark {
+  font: 600 24px var(--serif);
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  gap: 18px;
+  font-size: 15px;
+}
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+h1,
+h2 {
+  font-family: var(--serif), serif;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.intro {
+  margin: 26px 0 18px;
+}
+h1 {
+  font-size: clamp(28px, 5.4vw, 46px);
+  margin: 0 0 8px;
+}
+.intro p {
+  margin: 0;
+  max-width: 38em;
+  color: var(--soft);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+.do a,
+.go {
+  display: inline-block;
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--ink);
+  background: none;
+  border-radius: 3px;
+  text-decoration: none;
+  cursor: pointer;
+}
+button.main {
+  background: var(--ink);
+  color: var(--paper);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+/* ==== 첫 화면: 노선, 담아 둔 기차, 기차표, 앉을 쪽 ==== */
+.lines {
+  gap: 22px;
+  margin-bottom: 14px;
+  font-size: 17px;
+  flex-wrap: wrap;
+}
+.lines a {
+  padding: 4px 0;
+  text-decoration: none;
+  color: var(--soft);
+}
+.lines [aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom: 3px solid var(--mark);
+}
+.ticket {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--line);
+}
+.ticket label {
+  display: block;
+  padding: 8px 10px 6px 0;
+  min-width: 0;
+}
+.ticket label + label {
+  padding-left: 12px;
+  border-left: 1px dashed var(--line);
+}
+.ticket span {
+  display: block;
+  font-size: 13px;
+  color: var(--soft);
+}
+.ticket select,
+.ticket input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 18px;
+  font-weight: 600;
+  border-radius: 0;
+}
+.hint {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--soft);
+}
+.answer {
+  margin: 16px 0 0;
+}
+.answer h2 {
+  font-size: clamp(25px, 4vw, 36px);
+  margin: 0;
+  color: var(--mark);
+}
+.answer p {
+  margin: 2px 0 0;
+}
+.answer button {
+  margin-top: 8px;
+  min-height: 44px;
+}
+.answer [aria-pressed="true"] {
+  border-style: dashed;
+}
+.saved {
+  border-top: 2px solid var(--ink);
+  margin: 0 0 16px;
+}
+.saved h2 {
+  font: 600 15px var(--sans);
+  letter-spacing: 0;
+  margin: 8px 0 0;
+  color: var(--soft);
+}
+.saved ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.saved li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.saved a {
+  padding: 10px 0;
+  text-decoration: none;
+}
+.saved b {
+  font: 600 18px var(--serif);
+}
+.saved span {
+  color: var(--mark);
+  white-space: nowrap;
+}
+.saved li button {
+  border: 0;
+  padding: 9px 0;
+  font-size: 14px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+/* ==== 열차 창: 앉은 쪽에서 보이는 능선 ==== */
+.window {
+  position: relative;
+  margin: 14px 0 0;
+}
+.window canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 46vw, 470px);
+  border: 10px solid var(--frame);
+  border-radius: 30px;
+  background: #d9e0de;
+}
+.window figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  padding: 10px 2px 0;
+}
+.window strong {
+  font: 600 21px/1.35 var(--serif);
+}
+.window figcaption span {
+  font-size: 14px;
+  color: var(--soft);
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+}
+.overlay {
+  position: absolute;
+  inset: 0 0 60px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 30px;
+  margin: 0;
+}
+.sides {
+  display: flex;
+  margin-top: 14px;
+}
+.sides button {
+  flex: 1;
+}
+.sides button + button {
+  border-left: 0;
+}
+.sides button:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.sides button:last-child {
+  border-radius: 0 3px 3px 0;
+}
+.sides [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* ==== 노선 띠: 산이 보이는 구간과 터널 ==== */
+.rail {
+  position: relative;
+  margin: 12px 0 0;
+  height: 78px;
+}
+.rail svg {
+  width: 100%;
+  height: 48px;
+  display: block;
+}
+.rail .on {
+  fill: var(--mark);
+}
+.rail .off {
+  fill: #9da69f;
+}
+.rail .night {
+  fill: #cfcfc4;
+}
+.rail .track {
+  fill: #9da69f;
+}
+.rail .tunnel {
+  fill: var(--ink);
+}
+.rail .head {
+  fill: var(--ink);
+}
+.rail input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.rail:has(input:focus-visible) svg {
+  outline: 3px solid var(--mark);
+  outline-offset: 2px;
+}
+.rail ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rail li {
+  position: absolute;
+  top: 50px;
+  font-size: 13px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.play {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.say {
+  min-height: 1.6em;
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+/* ==== 보이는 산과 시각 ==== */
+.verdict {
+  margin-top: 34px;
+  border-top: 2px solid var(--ink);
+}
+.verdict h2 {
+  font-size: clamp(25px, 4vw, 36px);
+  margin: 16px 0 4px;
+}
+.verdict > p {
+  margin: 0;
+  max-width: 42em;
+}
+.table {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 36px;
+  margin-top: 20px;
+}
+.table h3 {
+  margin: 0;
+  padding-bottom: 6px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.table [data-on] h3 {
+  color: var(--mark);
+}
+.table ul,
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.table li {
+  border-top: 1px solid var(--line);
+  padding: 4px 0 8px;
+}
+.table li button {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: baseline;
+  width: 100%;
+  border: 0;
+  padding: 6px 0 0;
+  text-align: left;
+  min-height: 40px;
+}
+.table time {
+  font-variant-numeric: tabular-nums;
+}
+.table b {
+  font: 600 21px var(--serif);
+}
+.table li span {
+  font-size: 14px;
+  color: var(--soft);
+}
+.table li a {
+  margin-left: 62px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.table [data-night] b {
+  color: var(--soft);
+  font-weight: 400;
+}
+details {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--soft);
+}
+.window figcaption a {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--soft);
+}
+.top-three .list {
+  margin: 0;
+}
+.top-three .list p {
+  grid-column: 1/-1;
+  margin: 0;
+  font-size: 15px;
+}
+.hidden-list,
+main > .top-three {
+  margin-top: 44px;
+  border-top: 2px solid var(--ink);
+}
+.hidden-list h2,
+main > .top-three h2 {
+  font-size: clamp(22px, 3.4vw, 30px);
+  margin: 16px 0 4px;
+}
+.hidden-list > p {
+  margin: 0 0 14px;
+}
+.table .none {
+  padding: 12px 0;
+  color: var(--soft);
+}
+.empty {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+.empty p {
+  margin: 0 0 14px;
+  max-width: 42em;
+}
+.do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.verdict .src,
+.src {
+  font-size: 14px;
+  color: var(--soft);
+  margin-top: 20px;
+}
+.notice {
+  border-left: 0;
+  border-top: 1px solid var(--mark);
+  border-bottom: 1px solid var(--mark);
+  padding: 10px 0;
+  margin: 0 0 16px;
+}
+.notice p {
+  margin: 0;
+}
+.notice button {
+  margin-top: 10px;
+}
+/* ==== 산 목록과 산마다의 설명 ==== */
+.page {
+  max-width: 720px;
+  padding: 28px 0 0;
+}
+.page h1 {
+  font-size: clamp(27px, 5vw, 40px);
+}
+.page h2 {
+  font-size: 23px;
+  margin: 32px 0 6px;
+}
+.list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 14px;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+}
+.list li > a:first-child {
+  font: 600 20px var(--serif);
+}
+.list span {
+  font-variant-numeric: tabular-nums;
+}
+.list li > a:last-child {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: var(--soft);
+  justify-self: start;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  text-align: left;
+  padding: 9px 8px 9px 0;
+  border-top: 1px solid var(--line);
+}
+th {
+  font-size: 14px;
+  color: var(--soft);
+  border-top: 0;
+}
+.section {
+  margin: 18px 0;
+}
+.section svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.section text {
+  font: 14px var(--sans);
+  fill: var(--ink);
+}
+.section .wall {
+  fill: var(--mark);
+  font-weight: 600;
+}
+.land {
+  fill: #7d8a84;
+}
+.sight {
+  stroke: var(--mark);
+  stroke-width: 2;
+}
+.eye {
+  fill: var(--mark);
+}
+.section figcaption {
+  font-size: 14px;
+  color: var(--soft);
+}
+footer {
+  margin-top: 56px;
+  padding-bottom: 40px;
+  font-size: 13px;
+  color: var(--soft);
+}
+footer p {
+  margin: 2px 0;
+}
+/* ==== 휴대폰 (620px 이하) ====
+ * 390x844에서 기차표, 앉을 쪽, 열차 창이 스크롤 없이 한 화면에 들어오게 맞췄다.
+ * 입력 글자는 16px 이상이라 iPhone에서 화면이 확대되지 않고, 버튼과 메뉴는 높이 40px 이상이다.
+ */
+@media (max-width: 620px) {
+  header {
+    padding-top: 6px;
+  }
+  .section text {
+    font-size: 25px;
+  }
+  .ticket {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .ticket label {
+    grid-column: span 3;
+  }
+  .ticket label:nth-child(n + 3) {
+    grid-column: span 2;
+  }
+  .ticket label:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .ticket label:nth-child(n + 4) {
+    padding-left: 9px;
+  }
+  .ticket input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  .ticket label:nth-child(n + 3) {
+    border-top: 1px dashed var(--line);
+  }
+  .ticket label {
+    padding-right: 4px;
+  }
+  .ticket select,
+  .ticket input {
+    font-size: 16px;
+  }
+  .intro {
+    margin: 16px 0 10px;
+  }
+  .lines {
+    margin-bottom: 10px;
+  }
+  .window {
+    margin-left: -10px;
+    margin-right: -10px;
+  }
+  .window figcaption {
+    padding-inline: 12px;
+  }
+  .window canvas {
+    height: 286px;
+    border-width: 7px;
+    border-radius: 24px;
+  }
+  .rail li:not([data-end]) {
+    display: none;
+  }
+  .play button,
+  .do > * {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .play button {
+    flex-basis: 40%;
+  }
+  .play .main {
+    flex-basis: 100%;
+  }
+  .table {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}

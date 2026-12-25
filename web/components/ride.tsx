@@ -5,6 +5,7 @@ import {
   clock, direction, duration, kmAt, locate, minuteAt, parseClock, sights, tunnelAt, typicalMinutes,
   type Line, type Peak, type Side, type Sight, type Trip,
 } from "../lib/line";
+import { drop, isSaved, keep, useSaved, type SavedTrip } from "./saved";
 import { isLight, sun } from "../lib/sun";
 import { draw } from "./scene";
 
@@ -272,6 +273,13 @@ export default function Ride({ line, picks, info, week, start }: Props) {
     }
   };
 
+  const mine: SavedTrip = { line: line.slug, query, from: trip.from.name, to: trip.to.name, date, dep, side: SIDE[side] };
+  const kept = isSaved(useSaved(), mine);
+  const toggleKeep = () => {
+    if (kept) drop(mine);
+    else if (!keep(mine)) setSay("이 브라우저에서는 기차를 담아 둘 수 없습니다. 달력에 담아 주세요.");
+  };
+
   const jump = () => {
     const list = all.filter((s) => s.side === side);
     const s = list.find((x) => x.start > m + 0.2) ?? list[0];
@@ -344,6 +352,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
           {!week ? "추천 목록을 받으면 앉을 쪽을 알려 드립니다" : !all.length ? "이 구간에서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL + nR === 0 ? "산은 있지만 건물에 가릴 수 있습니다" : nL === nR ? `양쪽 모두 ${nL}곳, 마음에 드는 산 쪽으로` : `${SIDE[better]}에 앉으세요`}
         </h2>
         {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다.</p>}
+        <button onClick={toggleKeep} aria-pressed={kept}>{kept ? "담아 둠. 다음에 열면 맨 위에 나옵니다" : "이 기차 담아 두기"}</button>
       </div>
 
       <figure className="window">
@@ -404,7 +413,13 @@ export default function Ride({ line, picks, info, week, start }: Props) {
       <section className="verdict" aria-label="보이는 산과 시각">
         {all.length > 0 && <h2>보이는 산과 시각</h2>}
         {lit.length > 0 && <p>맑은 날 지형만 놓고 계산했습니다. 건물이 많은 {city} 사이는 따로 적었습니다.</p>}
-        {week && all.length === 0 && <p>출발역이나 도착역을 바꿔 보세요. 창에는 지나가는 다른 봉우리 이름이 그대로 나옵니다.</p>}
+        {week && all.length === 0 && (
+          <div className="empty" role="status">
+            <h2>{trip.from.name}–{trip.to.name}에서는 보이는 산이 0곳입니다</h2>
+            <p>AI가 추천한 산을 모두 맞춰 봤지만, 이 구간의 선로에서 정상까지 트인 곳이 없었습니다. 창에는 지나가는 다른 봉우리 이름이 그대로 나옵니다.</p>
+            <a className="go" href={`/line/${line.slug}`}>{line.stations[0].name}–{line.stations[line.stations.length - 1].name} 전체로 보기</a>
+          </div>
+        )}
         {all.length > 0 && (
           <>
             <div className="table">

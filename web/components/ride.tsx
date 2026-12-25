@@ -345,7 +345,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
         <h2 id="v">
           {!all.length ? "이 구간에서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL === nR ? `양쪽 모두 ${nL}곳, 마음에 드는 산 쪽으로` : `${SIDE[better]}에 앉으세요`}
         </h2>
-        {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다. 맑은 날 지형만 놓고 계산했습니다. 건물이 많은 용산–광명 사이는 아래에 적되 이 숫자에서는 뺐습니다.</p>}
+        {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다. 맑은 날 지형만 놓고 계산했습니다. 건물이 많은 {line.stations[0].name}–{line.stations[1].name} 사이는 아래에 적되 이 숫자에서는 뺐습니다.</p>}
         {all.length === 0 && <p>출발역이나 도착역을 바꿔 보세요. 창에는 지나가는 다른 봉우리 이름이 그대로 나옵니다.</p>}
         {all.length > 0 && (
           <>

@@ -15,6 +15,7 @@ button,.do a,.go{display:inline-block;min-height:44px;padding:9px 16px;border:1p
 button.main{background:var(--ink);color:var(--paper)}
 button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.lines{gap:22px;margin-bottom:14px;font-size:17px;flex-wrap:wrap}.lines a{padding:4px 0;text-decoration:none;color:var(--soft)}.lines [aria-current]{color:var(--ink);font-weight:600;border-bottom:3px solid var(--mark)}
 .ticket{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr 1fr;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
 .ticket label{display:block;padding:8px 10px 6px 0;min-width:0}
 .ticket label+label{padding-left:12px;border-left:1px dashed var(--line)}

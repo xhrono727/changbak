@@ -1,0 +1,86 @@
+{
+ "slug": "seoul-busan",
+ "name": "서울–부산",
+ "speeds": [
+  [
+   0,
+   85
+  ],
+  [
+   21.7,
+   235
+  ],
+  [
+   395,
+   120
+  ]
+ ],
+ "urban": [
+  [
+   0,
+   21.7
+  ]
+ ],
+ "stations": [
+  {
+   "slug": "seoul",
+   "name": "서울",
+   "lat": 37.5547,
+   "lon": 126.9707
+  },
+  {
+   "slug": "gwangmyeong",
+   "name": "광명",
+   "lat": 37.4164,
+   "lon": 126.8847
+  },
+  {
+   "slug": "cheonan-asan",
+   "name": "천안아산",
+   "lat": 36.7944,
+   "lon": 127.1045
+  },
+  {
+   "slug": "osong",
+   "name": "오송",
+   "lat": 36.6202,
+   "lon": 127.3274
+  },
+  {
+   "slug": "daejeon",
+   "name": "대전",
+   "lat": 36.3324,
+   "lon": 127.4346
+  },
+  {
+   "slug": "gimcheon-gumi",
+   "name": "김천구미",
+   "lat": 36.1136,
+   "lon": 128.1812
+  },
+  {
+   "slug": "dongdaegu",
+   "name": "동대구",
+   "lat": 35.8794,
+   "lon": 128.6286
+  },
+  {
+   "slug": "gyeongju",
+   "name": "경주",
+   "lat": 35.7983,
+   "lon": 129.139
+  },
+  {
+   "slug": "ulsan",
+   "name": "울산",
+   "lat": 35.5514,
+   "lon": 129.1385
+  },
+  {
+   "slug": "busan",
+   "name": "부산",
+   "lat": 35.1151,
+   "lon": 129.0415
+  }
+ ]
+}

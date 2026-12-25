@@ -119,7 +119,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   // 주소에 여정을 담아 그대로 보낼 수 있게 한다
   const query = new URLSearchParams({ from, to, dep, arr, date, side }).toString();
   useEffect(() => {
-    if (!first.current) window.history.replaceState(null, "", `?${query}`);
+    if (!first.current) window.history.replaceState(null, "", `/line/${line.slug}?${query}`);
   }, [query]);
 
   // 그리기
@@ -228,7 +228,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   };
 
   const share = async () => {
-    const url = `${location.origin}/?${query}`;
+    const url = `${location.origin}/line/${line.slug}?${query}`;
     const names = [...new Set(lit.filter((s) => s.side === side).map((s) => s.name))].slice(0, 4).join(", ");
     const text = `${trip.from.name}→${trip.to.name} ${dep} 기차, ${SIDE[side]}에 앉으면 ${names}이 보여요.`;
     try {

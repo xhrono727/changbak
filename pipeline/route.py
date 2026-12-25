@@ -15,6 +15,8 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 
 STEP_KM = 0.1
+# 지도에는 있지만 아직 열차가 다니지 않는 선로
+NOT_OPEN = {"수색-광명 고속철도"}
 FAST = {"경부고속선", "호남고속선", "수서평택고속선"}
 
 
@@ -35,12 +37,14 @@ def load_graph(path):
 
     for row in pq.read_table(path).to_pylist():
         flags = row["rail_flags"] or []
+        name = (row["names"] or {}).get("primary") or ""
         if row["class"] != "standard_gauge" and row["class"] != "unknown":
             continue
         if any("is_abandoned" in (f["values"] or []) or "is_disused" in (f["values"] or []) for f in flags):
             continue
+        if name in NOT_OPEN:
+            continue
         tunnels = [f["between"] or [0, 1] for f in flags if "is_tunnel" in (f["values"] or [])]
-        name = (row["names"] or {}).get("primary") or ""
         cost = 1.0 if name in FAST else 1.25 if name else 1.6
         pts = [(p[1], p[0]) for p in shapely.wkb.loads(row["geometry"]).coords]
         seg = [km(a, b) for a, b in zip(pts, pts[1:])]

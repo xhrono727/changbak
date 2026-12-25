@@ -41,7 +41,7 @@ export function typicalMinutes(line: Line, from: Station, to: Station): number {
   return Math.round(run + Math.min(between, 5) * STOP_MIN);
 }
 
-/** 하행(목포 쪽)이면 1, 상행이면 -1 */
+/** 하행(서울에서 멀어지는 쪽)이면 1, 상행이면 -1 */
 export const direction = (t: Trip) => (t.to.km >= t.from.km ? 1 : -1);
 
 /** 그 지점을 지나는 시각(자정부터 분). 표에 적힌 출발, 도착 시각 사이를 구간별 속도로 나눈다. */

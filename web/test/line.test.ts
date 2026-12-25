@@ -46,10 +46,11 @@ const gaz = JSON.parse(readFileSync(new URL("../data/gazetteer.json", import.met
 
 test("산 이름을 널리 알려진 봉우리에 맞춘다", () => {
   assert.equal(findPlace("덕유산국립공원", gaz)?.place.elev, 1614);
+  assert.equal(findPlace("마니산", gaz)?.place.elev, 469);
   assert.equal(findPlace("속리산", gaz)?.place.elev, 1058);
   assert.equal(findPlace("백암산 (전남 장성)", gaz)?.place.elev, 741);
 });
 
 test("도시, 둘레길, 숲은 산으로 치지 않는다", () => {
-  for (const n of ["부산", "북한산 둘레길", "서울숲", "constructor"]) assert.equal(findPlace(n, gaz), null);
+  for (const n of ["부산", "북한산 둘레길", "서울숲", "constructor", "장태산"]) assert.equal(findPlace(n, gaz), null);
 });

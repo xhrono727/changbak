@@ -71,7 +71,8 @@ def main(cfg_path, route, peaks, tiles, out_json, out_bin):
     cfg = json.load(open(cfg_path))
     z = np.load(route)
     s, lat, lon, tun = z["s"], z["lat"], z["lon"], z["tunnel"]
-    t = Terrain(tiles, range(34, 38), range(126, 129))
+    pad = 0.45
+    t = Terrain(tiles, range(int(lat.min() - pad), int(lat.max() + pad) + 1), range(int(lon.min() - pad), int(lon.max() + pad) + 1))
     ground = median_filter(t.at(lat, lon), 9)
     eye = uniform_filter1d(ground, 9) + EYE
     kx = 111.32 * np.cos(np.radians(lat))

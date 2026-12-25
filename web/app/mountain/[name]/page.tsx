@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Notice from "../../../components/notice";
-import { isVisible, loadLine, loadMountains, type FullPeak, type Mountain } from "../../../lib/data";
+import { LINES, loadLine, loadMountains, visibleOn, type Blocked, type FullPeak, type LineSlug, type Mountain } from "../../../lib/data";
 import { weekLabel } from "../../../lib/genrank";
-import type { Line } from "../../../lib/line";
+import type { Line, Side } from "../../../lib/line";
 
 type Props = { params: Promise<{ name: string }> };
 export const dynamic = "force-dynamic";
@@ -18,25 +18,25 @@ async function find(params: Props["params"]) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name, m } = await find(params);
   if (!m) return { title: name };
-  const best = m.peak && longest(m.peak);
+  const on = LINES.filter((l) => visibleOn(m, l));
+  const names = await Promise.all(on.map(async (l) => (await loadLine(l)).name));
   return {
     title: `${m.name}, 기차에서 보일까`,
-    description: best
-      ? `용산에서 목포로 가는 고속열차에서 ${m.name}은 ${best.side === "L" ? "왼쪽" : "오른쪽"} 창으로 보입니다. 가장 가까울 때 ${best.km}km 떨어져 있습니다.`
-      : `${m.name}은 용산–목포 고속열차 창밖으로 보이지 않습니다. 왜 안 보이는지 지형 단면으로 보여 드립니다.`,
+    description: on.length
+      ? `${m.name}은 ${names.join(", ")} 고속열차 창밖으로 보입니다. 어느 역 사이에서 어느 쪽 창으로 보이는지 지형으로 계산했습니다.`
+      : `${m.name}은 용산–목포, 서울–부산 고속열차 창밖으로 보이지 않습니다. 무엇에 가리는지 지형으로 살펴봤습니다.`,
     alternates: { canonical: `/mountain/${encodeURIComponent(m.name)}` },
   };
 }
 
-const longest = (p: FullPeak) => [...p.spans].sort((a, b) => b.to - b.from - (a.to - a.from))[0];
+const biggest = (p: FullPeak) => [...p.spans].sort((a, b) => b.rise - a.rise)[0];
 
 function where(line: Line, km: number) {
   const i = line.stations.findIndex((s) => s.km > km);
   return i > 0 ? `${line.stations[i - 1].name}–${line.stations[i].name} 사이` : line.stations.at(-1)!.name;
 }
 
-function Section({ m }: { m: Mountain }) {
-  const b = m.peak!.blocked!;
+function Section({ m, b }: { m: Mountain; b: Blocked }) {
   const [W, H, base] = [640, 220, 190];
   const max = Math.max(...b.profile, m.place.elev, b.eye) * 1.12;
   const x = (i: number) => (i / (b.profile.length - 1)) * W;
@@ -57,37 +57,50 @@ function Section({ m }: { m: Mountain }) {
   );
 }
 
-export default async function Page({ params }: Props) {
-  const [{ name, res, m }, line] = await Promise.all([find(params), loadLine()]);
-  if (!res.ok) return <div className="page"><h1>{name}, 기차에서 보일까</h1><Notice reason={res.reason} /></div>;
-  if (!m) notFound();
-  const best = isVisible(m) ? longest(m.peak!) : null;
+function OnLine({ m, line }: { m: Mountain; line: Line }) {
+  const p = m.on[line.slug as LineSlug];
+  const [head, tail] = [line.stations[0].name, line.stations.at(-1)!.name];
+  const side = (s: Side, flip = false) => ((s === "L") !== flip ? "왼쪽" : "오른쪽");
   return (
-    <div className="page">
-      <p className="crumb"><Link href="/mountain">산 목록</Link></p>
-      <h1>{best ? `${m.name}은 기차에서 보입니다` : `${m.name}은 이 기차에서 보이지 않습니다`}</h1>
-      {best && (
+    <section>
+      <h2><Link href={`/line/${line.slug}`}>{line.name}</Link></h2>
+      {!p && <p>선로에서 40km 넘게 떨어져 있어, 맑은 날에도 알아보기 어렵습니다.</p>}
+      {p && p.spans.length > 0 && (
         <>
-          <p>용산에서 목포로 갈 때는 {best.side === "L" ? "왼쪽" : "오른쪽"} 창, 목포에서 용산으로 올 때는 {best.side === "L" ? "오른쪽" : "왼쪽"} 창입니다. 높이는 {m.place.elev.toLocaleString("ko")}m이고, 가장 오래 이어지는 곳은 {where(line, best.best)}입니다.</p>
+          <p>가장 크게 보이는 곳은 {where(line, biggest(p).best)}입니다. {tail}로 갈 때는 {side(biggest(p).side)} 창, {head}로 올 때는 {side(biggest(p).side, true)} 창입니다.</p>
           <table>
-            <thead><tr><th>구간</th><th>하행 창</th><th>길이</th><th>산까지</th></tr></thead>
+            <thead><tr><th>구간</th><th>{tail} 방면</th><th>길이</th><th>산까지</th></tr></thead>
             <tbody>
-              {m.peak!.spans.map((s) => (
-                <tr key={s.from}><td>{where(line, s.best)}</td><td>{s.side === "L" ? "왼쪽" : "오른쪽"}</td><td>{(s.to - s.from).toFixed(1)}km</td><td>{s.km}km</td></tr>
+              {p.spans.map((s) => (
+                <tr key={s.from}><td>{where(line, s.best)}</td><td>{side(s.side)}</td><td>{(s.to - s.from).toFixed(1)}km</td><td>{s.km}km</td></tr>
               ))}
             </tbody>
           </table>
         </>
       )}
-      {!best && m.peak?.blocked && (
+      {p?.blocked && (
         <>
-          <p>선로에서 {m.peak.nearest_km}km까지 다가가지만 정상이 드러나는 구간이 없습니다.</p>
-          <Section m={m} />
+          <p>선로에서 {p.nearest_km}km까지 다가가지만 정상이 500m 넘게 이어서 드러나는 구간이 없습니다.</p>
+          <Section m={m} b={p.blocked} />
         </>
       )}
-      {!best && !m.peak?.blocked && <p>{m.peak ? `선로에서 가장 가까울 때 ${m.peak.nearest_km}km 떨어져 있지만, 이름을 붙일 만큼 길게 보이는 구간이 없습니다.` : "용산–목포 선로에서 40km 넘게 떨어져 있어, 맑은 날에도 알아보기 어렵습니다."}</p>}
-      <p className="src">출처: <a href={m.genrank.url}>GenRank.com {m.genrank.name}</a>, {m.genrank.categoryName} {m.genrank.rank}위, {weekLabel(res.week)} 측정. AI 답변에 나온 순위이며 산의 좋고 나쁨이 아닙니다.</p>
-      <p><Link href="/" className="go">내 기차표로 시각 보기</Link></p>
+      {p && !p.spans.length && !p.blocked && <p>가장 가까울 때 {p.nearest_km}km 떨어져 있지만, 알아볼 만큼 길게 보이는 구간이 없습니다.</p>}
+    </section>
+  );
+}
+
+export default async function Page({ params }: Props) {
+  const [{ name, res, m }, ...lines] = await Promise.all([find(params), ...LINES.map((l) => loadLine(l))]);
+  if (!res.ok) return <div className="page"><h1>{name}, 기차에서 보일까</h1><Notice reason={res.reason} /></div>;
+  if (!m) notFound();
+  const seen = lines.filter((l) => visibleOn(m, l.slug as LineSlug));
+  return (
+    <div className="page">
+      <p className="crumb"><Link href="/mountain">산 목록</Link></p>
+      <h1>{seen.length ? `${m.name}은 ${seen.map((l) => l.name).join(", ")} 기차에서 보입니다` : `${m.name}은 이 기차들에서 보이지 않습니다`}</h1>
+      <p className="src">높이 {m.place.elev.toLocaleString("ko")}m. 출처: <a href={m.genrank.url}>GenRank.com {m.genrank.name}</a>, {m.genrank.categoryName} {m.genrank.rank}위, {weekLabel(res.week)} 측정. AI 답변에 나온 순위이며 산의 좋고 나쁨이 아닙니다.</p>
+      {[...lines].sort((a, b) => +visibleOn(m, b.slug as LineSlug) - +visibleOn(m, a.slug as LineSlug)).map((l) => <OnLine key={l.slug} m={m} line={l} />)}
+      <p><Link href={seen[0] ? `/line/${seen[0].slug}` : "/"} className="go">내 기차표로 시각 보기</Link></p>
     </div>
   );
 }

@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { LINES, loadLine, loadMountains, toPeak, visibleOn, type LineSlug } from "../lib/data";
+import { weekLabel } from "../lib/genrank";
+import { clock, parseClock, typicalMinutes } from "../lib/line";
+import Notice from "./notice";
+import Ride from "./ride";
+
+export type Query = Record<string, string | string[] | undefined>;
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }) {
+  const [lines, res] = await Promise.all([Promise.all(LINES.map((l) => loadLine(l))), loadMountains()]);
+  const line = lines[LINES.indexOf(slug)];
+  const station = (v: string | undefined, fallback: string) => (line.stations.some((s) => s.slug === v) ? v! : fallback);
+  const [head, tail] = [line.stations[0].slug, line.stations.at(-1)!.slug];
+  const from = station(one(q.from), head);
+  let to = station(one(q.to), tail);
+  if (from === to) to = from === tail ? head : tail;
+  const get = (s: string) => line.stations.find((x) => x.slug === s)!;
+  const dep = parseClock(one(q.dep)) ?? 9 * 60;
+  const arr = parseClock(one(q.arr)) ?? dep + typicalMinutes(line, get(from), get(to));
+  const day = one(q.date);
+  const date = day && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(day) ? day : new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  const side = one(q.side);
+  const seen = res.mountains.filter((m) => visibleOn(m, slug));
+
+  return (
+    <>
+      <div className="intro">
+        <h1>이 기차, 어느 쪽 창에 앉을까</h1>
+        <p>AI가 추천한 산이 어느 창으로 몇 시 몇 분에 보이는지 알려 드립니다.</p>
+      </div>
+      <nav className="lines" aria-label="노선">
+        {lines.map((l) => <Link key={l.slug} href={`/line/${l.slug}`} aria-current={l.slug === slug ? "page" : undefined}>{l.name}</Link>)}
+      </nav>
+      {!res.ok && <Notice reason={res.reason} />}
+      <Ride
+        key={slug}
+        line={line}
+        picks={seen.map((m) => toPeak(m, slug))}
+        info={Object.fromEntries(seen.map((m) => [m.name, { url: m.genrank.url, rank: m.genrank.rank, categoryName: m.genrank.categoryName }]))}
+        week={res.ok ? weekLabel(res.week) : null}
+        start={{ from, to, dep: clock(dep), arr: clock(arr), date, side: side === "L" || side === "R" ? side : null }}
+      />
+    </>
+  );
+}

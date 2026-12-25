@@ -7,7 +7,7 @@ import { categoryUrl, weekLabel } from "../../lib/genrank";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "AI가 추천한 산, 기차에서 보일까",
-  description: "AI 답변에 나온 산 가운데 용산–목포 고속열차 창밖으로 보이는 산과 보이지 않는 산을 지형으로 계산해 나눴습니다.",
+  description: "AI 답변에 나온 산 가운데 용산–목포, 서울–부산 고속열차 창밖으로 보이는 산과 보이지 않는 산을 지형으로 계산해 나눴습니다.",
   alternates: { canonical: "/mountain" },
 };
 
@@ -23,12 +23,12 @@ export default async function Page() {
   const res = await loadMountains();
   if (!res.ok) return <><h1>AI가 추천한 산, 기차에서 보일까</h1><Notice reason={res.reason} /></>;
   const seen = res.mountains.filter(isVisible);
-  const hidden = res.mountains.filter((m) => m.peak && !isVisible(m));
-  const far = res.mountains.filter((m) => !m.peak);
+  const hidden = res.mountains.filter((m) => Object.keys(m.on).length > 0 && !isVisible(m));
+  const far = res.mountains.filter((m) => !Object.keys(m.on).length);
   return (
     <div className="page">
       <h1>AI가 추천한 산 {res.mountains.length}곳 가운데 {seen.length}곳이 창밖으로 보입니다</h1>
-      <p>용산–목포 고속열차 기준입니다. 출처: <a href={categoryUrl("places-travel-mountains")}>GenRank.com 산 및 등산로</a>, {weekLabel(res.week)} 측정.</p>
+      <p>용산–목포와 서울–부산 고속열차 기준입니다. 출처: <a href={categoryUrl("places-travel-mountains")}>GenRank.com 산 및 등산로</a>, {weekLabel(res.week)} 측정.</p>
       <h2>보이는 산</h2>
       <ul className="list">{seen.map((m) => <Row key={m.name} m={m} />)}</ul>
       <h2>가까이 지나가도 안 보이는 산</h2>

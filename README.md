@@ -1,6 +1,6 @@
 # 창밖
 
-기차표를 넣으면 AI가 추천한 산이 어느 쪽 창으로, 몇 시 몇 분에 보이는지 알려 주는 웹앱입니다. 지금은 용산–목포 고속열차를 다룹니다.
+기차표를 넣으면 AI가 추천한 산이 어느 쪽 창으로, 몇 시 몇 분에 보이는지 알려 주는 웹앱입니다. 지금은 용산–목포와 서울–부산 고속열차를 다룹니다.
 
 - 좌석을 고를 때: 왼쪽 창과 오른쪽 창에서 보이는 산을 비교하고, 시각을 달력에 담습니다.
 - 타고 있을 때: 휴대폰 위치로 지금 지점을 맞추고, 산이 보이기 1분 전에 알립니다.
@@ -49,6 +49,7 @@ pip install numpy scipy pyarrow shapely
 python pipeline/fetch.py work                      # rail.parquet, peaks.parquet
 python pipeline/route.py pipeline/lines/honam.json work/rail.parquet work/route.npz
 python pipeline/view.py pipeline/lines/honam.json work/route.npz work/peaks.parquet work web/data/lines/yongsan-mokpo.json web/public/lines/yongsan-mokpo.bin
+# 서울–부산은 gyeongbu.json, seoul-busan으로 바꿔 한 번 더 실행합니다
 python pipeline/gazetteer.py work/peaks.parquet web/data/gazetteer.json
 ```
 

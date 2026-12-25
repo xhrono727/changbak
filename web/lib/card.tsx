@@ -2,17 +2,17 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { loadLine } from "./data";
+import { loadLine, type LineSlug } from "./data";
 import type { Side } from "./line";
 
 export const size = { width: 1200, height: 630 };
 
 /** 공유 그림: 그 지점의 실제 능선 위에 제목을 얹는다. */
-export async function card(title: string, sub: string, km: number, side: Side) {
+export async function card(title: string, sub: string, slug: LineSlug, km: number, side: Side) {
   const dir = path.join(process.cwd(), "assets");
   const [line, sky, ko, la] = await Promise.all([
-    loadLine(),
-    readFile(path.join(process.cwd(), "public", "lines", "yongsan-mokpo.bin")),
+    loadLine(slug),
+    readFile(path.join(process.cwd(), "public", "lines", `${slug}.bin`)),
     readFile(path.join(dir, "hahmlet-korean-600-normal.woff")),
     readFile(path.join(dir, "hahmlet-latin-600-normal.woff")),
   ]);

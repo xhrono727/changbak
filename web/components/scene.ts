@@ -59,7 +59,7 @@ export function draw(
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = "#24282a";
     const gap = 150;
-    const go = (o.side === "R" ? -1 : 1) * o.motion * 900;
+    const go = (o.side === "R" ? -1 : 1) * o.motion * 260;
     for (let x = (((go % gap) + gap) % gap) - gap; x < w; x += gap) ctx.fillRect(x, h * 0.3, 56, 5);
     return;
   }
@@ -108,7 +108,7 @@ export function draw(
   ctx.fillStyle = css(mix(c.ink, [0, 0, 0], 0.25));
   ctx.fillRect(0, h * 0.9, w, h);
   const gap = w * 1.15;
-  const go = (o.side === "R" ? -1 : 1) * o.motion * 620;
+  const go = (o.side === "R" ? -1 : 1) * o.motion * 190;
   for (let x = (((go % gap) + gap) % gap) - gap; x < w + gap; x += gap) ctx.fillRect(x, 0, 7, h);
 
   // 이름표: AI가 추천한 산을 먼저, 남는 자리에 다른 봉우리

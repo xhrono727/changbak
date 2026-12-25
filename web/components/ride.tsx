@@ -18,6 +18,9 @@ type Props = {
 };
 
 const SIDE = { L: "왼쪽 창", R: "오른쪽 창" } as const;
+// 달려 보기에서 1초에 지나가는 분. 산이 보이면 실제의 세 배, 아니면 아홉 배로 달린다.
+const SLOW = 0.05;
+const SKIM = 0.15;
 const kstMinute = () => {
   const d = new Date(Date.now() + 9 * 36e5);
   return d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
@@ -83,6 +86,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const motion = useRef(0);
+  const pace = useRef(SKIM);
   const pan = useRef({ v: 0, ease: false });
   const told = useRef(new Set<string>());
   const m = Math.max(trip.dep, Math.min(trip.arr, minute));
@@ -125,29 +129,43 @@ export default function Ride({ line, picks, info, week, start }: Props) {
 
   const nowSeen = all.filter((s) => s.side === side && m >= s.start && m <= s.end);
 
-  // 그리기
+  pace.current = nowSeen.length ? SLOW : SKIM;
+
+  // 그리기. 그릴 값은 ref에 두고, 움직이는 고리는 언제나 하나만 돈다.
+  const paint = () => {
+    if (canvas.current)
+      draw(canvas.current, { line, sky, trip, km, side, minute: m, sun: day, picks, motion: motion.current, pan: pan.current, focus: nowSeen[0]?.name ?? "", font: getComputedStyle(document.body).getPropertyValue("--serif") || "serif" });
+  };
+  const latest = useRef(paint);
   useEffect(() => {
-    let id = 0, last = performance.now();
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const frame = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      if (playing || live === "gps" || live === "clock") motion.current += still ? 0 : dt;
-      if (playing) setMinute((v) => (v >= trip.arr ? (setPlaying(false), v) : v + dt * 0.5));
-      pan.current.ease = playing;
-      if (canvas.current)
-        draw(canvas.current, { line, sky, trip, km, side, minute: m, sun: day, picks, motion: motion.current, pan: pan.current, focus: nowSeen[0]?.name ?? "", font: getComputedStyle(document.body).getPropertyValue("--serif") || "serif" });
-      if (playing || live !== "off") id = requestAnimationFrame(frame);
-    };
-    id = requestAnimationFrame(frame);
-    const again = () => requestAnimationFrame(frame);
-    addEventListener("resize", again);
+    latest.current = paint;
+    paint();
+  });
+  useEffect(() => {
+    const again = () => latest.current();
     document.fonts?.ready.then(again);
-    return () => {
-      cancelAnimationFrame(id);
-      removeEventListener("resize", again);
-    };
-  }, [line, sky, trip, km, side, m, day, picks, playing, live, nowSeen[0]?.name]);
+    addEventListener("resize", again);
+    return () => removeEventListener("resize", again);
+  }, []);
+  useEffect(() => {
+    const riding = live === "gps" || live === "clock";
+    pan.current.ease = playing;
+    if (!playing && !riding) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = performance.now();
+    let id = requestAnimationFrame(function frame(now) {
+      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
+      last = now;
+      if (!still) motion.current += dt;
+      if (playing) setMinute((v) => Math.min(trip.arr, v + dt * pace.current));
+      latest.current();
+      id = requestAnimationFrame(frame);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [playing, live, trip.arr]);
+  useEffect(() => {
+    if (playing && m >= trip.arr) setPlaying(false);
+  }, [playing, m, trip.arr]);
 
   // 타는 중: 위치를 잡으면 선로 위 지점으로, 못 잡으면 표에 적힌 시각으로
   const liveOn = live !== "off";
@@ -244,6 +262,14 @@ export default function Ride({ line, picks, info, week, start }: Props) {
     } catch (e) {
       if ((e as Error).name !== "AbortError") setSay("복사하지 못했습니다. 주소창의 주소를 보내 주세요.");
     }
+  };
+
+  const jump = () => {
+    const list = all.filter((s) => s.side === side);
+    const s = list.find((x) => x.start > m + 0.2) ?? list[0];
+    setLive("off");
+    setMinute(Math.max(trip.dep, s.start - 0.1));
+    setPlaying(true);
   };
 
   const go = (s: Sight) => {
@@ -354,6 +380,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
         </div>
         <div className="play">
           <button onClick={() => { setLive("off"); setPlaying(!playing); }}>{playing ? "멈추기" : "달려 보기"}</button>
+          <button onClick={jump} disabled={!all.some((s) => s.side === side)}>다음 산으로</button>
           <button className="main" aria-pressed={liveOn} onClick={ride}>{liveOn ? "그만 알리기" : "지금 타고 있어요"}</button>
         </div>
         <p className="say" role="status">{say}</p>

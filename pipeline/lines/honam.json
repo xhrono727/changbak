@@ -1,0 +1,86 @@
+{
+ "slug": "yongsan-mokpo",
+ "name": "용산–목포",
+ "stations": [
+  {
+   "slug": "yongsan",
+   "name": "용산",
+   "lat": 37.53,
+   "lon": 126.9643
+  },
+  {
+   "slug": "gwangmyeong",
+   "name": "광명",
+   "lat": 37.4164,
+   "lon": 126.8847
+  },
+  {
+   "slug": "cheonan-asan",
+   "name": "천안아산",
+   "lat": 36.7944,
+   "lon": 127.1045
+  },
+  {
+   "slug": "osong",
+   "name": "오송",
+   "lat": 36.6202,
+   "lon": 127.3274
+  },
+  {
+   "slug": "gongju",
+   "name": "공주",
+   "lat": 36.3322,
+   "lon": 127.0966
+  },
+  {
+   "slug": "iksan",
+   "name": "익산",
+   "lat": 35.94,
+   "lon": 126.9456
+  },
+  {
+   "slug": "jeongeup",
+   "name": "정읍",
+   "lat": 35.5758,
+   "lon": 126.8419
+  },
+  {
+   "slug": "gwangju-songjeong",
+   "name": "광주송정",
+   "lat": 35.1377,
+   "lon": 126.7908
+  },
+  {
+   "slug": "naju",
+   "name": "나주",
+   "lat": 35.0139,
+   "lon": 126.7175
+  },
+  {
+   "slug": "mokpo",
+   "name": "목포",
+   "lat": 34.7912,
+   "lon": 126.3872
+  }
+ ],
+ "speeds": [
+  [
+   0,
+   85
+  ],
+  [
+   15.3,
+   235
+  ],
+  [
+   301,
+   120
+  ]
+ ],
+ "urban": [
+  [
+   0,
+   15.3
+  ]
+ ]
+}

@@ -174,9 +174,24 @@ button:disabled {
 .answer p {
   margin: 2px 0 0;
 }
-.answer button {
+.answer .from {
+  margin: 0;
+  font-size: 13px;
+  color: var(--soft);
+}
+.keep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-top: 8px;
-  min-height: 44px;
+}
+.keep button {
+  flex: none;
+}
+.keep span {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--soft);
 }
 .answer [aria-pressed="true"] {
   border-style: dashed;
@@ -626,7 +641,7 @@ footer p {
     padding-inline: 12px;
   }
   .window canvas {
-    height: 286px;
+    height: 264px;
     border-width: 7px;
     border-radius: 24px;
   }

@@ -352,7 +352,11 @@ export default function Ride({ line, picks, info, week, start }: Props) {
           {!week ? "추천 목록을 받으면 앉을 쪽을 알려 드립니다" : !all.length ? "이 구간에서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL + nR === 0 ? "산은 있지만 건물에 가릴 수 있습니다" : nL === nR ? `양쪽 모두 ${nL}곳, 마음에 드는 산 쪽으로` : `${SIDE[better]}에 앉으세요`}
         </h2>
         {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다.</p>}
-        <button onClick={toggleKeep} aria-pressed={kept}>{kept ? "담아 둠. 다음에 열면 맨 위에 나옵니다" : "이 기차 담아 두기"}</button>
+        {week && <p className="from">출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}</p>}
+        <div className="keep">
+          <button onClick={toggleKeep} aria-pressed={kept}>{kept ? "담아 둠" : "이 기차 담아 두기"}</button>
+          <span>{kept ? "맨 위에 있습니다. 다시 누르면 지웁니다." : "이 휴대폰에 남아, 다시 열면 맨 위에 나옵니다."}</span>
+        </div>
       </div>
 
       <figure className="window">

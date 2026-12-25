@@ -1,10 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
 import { Hahmlet, IBM_Plex_Sans_KR } from "next/font/google";
 import Link from "next/link";
-import "./globals.css";
 
 const serif = Hahmlet({ weight: ["400", "600"], preload: false, variable: "--serif" });
 const sans = IBM_Plex_Sans_KR({ weight: ["400", "600"], preload: false, variable: "--sans" });
+
+// 꾸밈 규칙은 첫 HTML의 <style>에 넣는다. 열차 안처럼 통신이 느려도 꾸밈 파일을 기다리지 않고 바로 그린다.
+const css = readFileSync(join(process.cwd(), "styles/globals.css"), "utf8");
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
@@ -18,6 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={`${serif.variable} ${sans.variable}`}>
       <body>
+        <style href="changbak" precedence="default">{css}</style>
         <header>
           <Link href="/" className="mark">창밖</Link>
           <nav>

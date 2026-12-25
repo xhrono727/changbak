@@ -84,5 +84,5 @@ footer{margin-top:56px;padding-bottom:40px;font-size:13px;color:var(--soft)}foot
 .ticket select,.ticket input{font-size:16px}
 .window{margin-left:-10px;margin-right:-10px}.window figcaption{padding-inline:12px}.window canvas{border-width:7px;border-radius:24px}
 .rail li:not([data-end]){display:none}
-.play button,.do>*{flex:1 1 auto;text-align:center}
+.play button,.do>*{flex:1 1 auto;text-align:center}.play button{flex-basis:40%}.play .main{flex-basis:100%}
 .table{grid-template-columns:1fr;gap:26px}}

@@ -177,6 +177,12 @@ export default function Ride({ line, picks, info, week, start }: Props) {
     const byClock = (why: string) => {
       const now = kstMinute();
       if (now < trip.dep || now > trip.arr) {
+        // 터널에서는 위치가 자주 끊긴다. 한 번이라도 잡았으면 끄지 않고 기다린다.
+        if (gpsAt) {
+          setLive("wait");
+          setSay("위치 신호가 끊겨 다시 찾고 있습니다. 마지막으로 잡은 자리를 보여 드립니다.");
+          return;
+        }
         setLive("off");
         setSay(`${why} 지금은 표에 적힌 ${clock(trip.dep)}–${clock(trip.arr)} 사이가 아니라서 위치를 짐작할 수도 없습니다. 출발한 뒤 다시 눌러 주세요.`);
         return;
@@ -194,7 +200,9 @@ export default function Ride({ line, picks, info, week, start }: Props) {
         setSay("휴대폰 위치로 맞추고 있습니다.");
         setMinute(minuteAt(line, trip, hit.km));
       },
-      () => byClock("휴대폰 위치를 읽지 못했습니다."),
+      () => {
+        if (!gpsAt || Date.now() - gpsAt > 25000) byClock("휴대폰 위치를 읽지 못했습니다.");
+      },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 },
     );
     if (watch === undefined) byClock("이 브라우저는 위치를 알려 주지 않습니다.");

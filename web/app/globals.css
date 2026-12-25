@@ -57,6 +57,9 @@ button:disabled{opacity:.4;cursor:default}
 .table li span{font-size:14px;color:var(--soft)}
 .table li a{margin-left:62px;font-size:13px;color:var(--soft)}
 .table [data-night] b{color:var(--soft);font-weight:400}
+details{margin-top:10px;border-top:1px solid var(--line)}summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:15px;color:var(--soft)}
+.window figcaption a{flex-basis:100%;font-size:13px;color:var(--soft)}
+.hidden-list{margin-top:44px;border-top:2px solid var(--ink)}.hidden-list h2{font-size:clamp(22px,3.4vw,30px);margin:16px 0 4px}.hidden-list>p{margin:0 0 14px}
 .table .none{padding:12px 0;color:var(--soft)}
 .do{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .verdict .src,.src{font-size:14px;color:var(--soft);margin-top:20px}

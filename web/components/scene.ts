@@ -39,7 +39,7 @@ export function visibleAt(peaks: Peak[], line: Line, km: number, stored: Side) {
 
 export function draw(
   canvas: HTMLCanvasElement,
-  o: { line: Line; sky: Uint8Array | null; trip: Trip; km: number; side: Side; minute: number; sun: { rise: number; set: number }; picks: Peak[]; motion: number; font: string },
+  o: { line: Line; sky: Uint8Array | null; trip: Trip; km: number; side: Side; minute: number; sun: { rise: number; set: number }; picks: Peak[]; motion: number; font: string; pan: { v: number; ease: boolean }; focus: string },
 ) {
   const ctx = canvas.getContext("2d")!;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -72,7 +72,15 @@ export function draw(
 
   const base = h * 0.8;
   const fov = w < 620 ? 30 : 44;
-  const X = (az: number) => w / 2 + (az / fov) * (w / 2);
+  // 좁은 화면에서는 고개를 돌리듯, 추천한 산이 창 안에 들어오게 시선을 옮긴다
+  const first = (a: { name: string; rise: number }, b: { name: string; rise: number }) => +(b.name === o.focus) - +(a.name === o.focus) || b.rise - a.rise;
+  const near = visibleAt(o.picks, o.line, o.km, stored).sort(first)[0];
+  const room = halfFov - fov;
+  const reach = fov * 0.62;
+  const want = near ? Math.max(-room, Math.min(room, near.az > reach ? near.az - reach : near.az < -reach ? near.az + reach : 0)) : 0;
+  o.pan.v += (want - o.pan.v) * (o.pan.ease ? 0.05 : 1);
+  const pan = o.pan.v;
+  const X = (az: number) => w / 2 + ((az - pan) / fov) * (w / 2);
   const V = Math.min((h * 0.6) / 11, 24); // 1도에 몇 px
   const f = Math.max(0, Math.min(count - 1.001, o.km / stepKm));
   const k = Math.floor(f), u = f - k;
@@ -105,7 +113,7 @@ export function draw(
 
   // 이름표: AI가 추천한 산을 먼저, 남는 자리에 다른 봉우리
   const groundAt = (az: number) => top[Math.round(((az + halfFov) / (2 * halfFov)) * (bins - 1))] ?? 0;
-  const inView = (p: { az: number }) => Math.abs(p.az) < fov * 0.9;
+  const inView = (p: { az: number }) => Math.abs(p.az - pan) < fov * 0.95;
   const picks = visibleAt(o.picks, o.line, o.km, stored).filter(inView);
   const rest = visibleAt(o.line.peaks, o.line, o.km, stored)
     .filter(inView)
@@ -128,6 +136,6 @@ export function draw(
     ctx.fillRect(x - (picked ? 1 : 0.5), ty + 7, picked ? 2 : 1, Math.max(0, py - ty - 9));
     ctx.fillText(p.name, left, ty);
   };
-  picks.sort((a, b) => b.rise - a.rise).forEach((p) => label(p, true));
+  picks.sort(first).forEach((p) => label(p, true));
   rest.forEach((p) => label(p, false));
 }

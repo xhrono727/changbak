@@ -23,6 +23,7 @@ export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }
   const date = day && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(day) ? day : new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
   const side = one(q.side);
   const seen = res.mountains.filter((m) => visibleOn(m, slug));
+  const hidden = res.mountains.filter((m) => m.on[slug] && !visibleOn(m, slug)).sort((a, b) => a.genrank.rank - b.genrank.rank);
 
   return (
     <>
@@ -42,6 +43,21 @@ export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }
         week={res.ok ? weekLabel(res.week) : null}
         start={{ from, to, dep: clock(dep), arr: clock(arr), date, side: side === "L" || side === "R" ? side : null }}
       />
+      {res.ok && hidden.length > 0 && (
+        <section className="hidden-list">
+          <h2>AI는 추천했지만 이 기차에서는 안 보이는 산</h2>
+          <p>선로가 40km 안쪽을 지나지만 앞산에 가리거나 너무 짧게 스칩니다. 이름을 누르면 어디서 막히는지 나옵니다.</p>
+          <ul className="list">
+            {hidden.map((m) => (
+              <li key={m.name}>
+                <Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link>
+                <span>선로에서 {m.on[slug]!.nearest_km}km</span>
+                <a href={m.genrank.url}>GenRank.com {m.genrank.categoryName} {m.genrank.rank}위, {weekLabel(res.week)}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

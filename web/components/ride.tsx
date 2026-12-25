@@ -83,6 +83,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const motion = useRef(0);
+  const pan = useRef({ v: 0, ease: false });
   const told = useRef(new Set<string>());
   const m = Math.max(trip.dep, Math.min(trip.arr, minute));
   const km = kmAt(line, trip, m);
@@ -122,6 +123,8 @@ export default function Ride({ line, picks, info, week, start }: Props) {
     if (!first.current) window.history.replaceState(null, "", `/line/${line.slug}?${query}`);
   }, [query]);
 
+  const nowSeen = all.filter((s) => s.side === side && m >= s.start && m <= s.end);
+
   // 그리기
   useEffect(() => {
     let id = 0, last = performance.now();
@@ -131,8 +134,9 @@ export default function Ride({ line, picks, info, week, start }: Props) {
       last = now;
       if (playing || live === "gps" || live === "clock") motion.current += still ? 0 : dt;
       if (playing) setMinute((v) => (v >= trip.arr ? (setPlaying(false), v) : v + dt * 0.5));
+      pan.current.ease = playing;
       if (canvas.current)
-        draw(canvas.current, { line, sky, trip, km, side, minute: m, sun: day, picks, motion: motion.current, font: getComputedStyle(document.body).getPropertyValue("--serif") || "serif" });
+        draw(canvas.current, { line, sky, trip, km, side, minute: m, sun: day, picks, motion: motion.current, pan: pan.current, focus: nowSeen[0]?.name ?? "", font: getComputedStyle(document.body).getPropertyValue("--serif") || "serif" });
       if (playing || live !== "off") id = requestAnimationFrame(frame);
     };
     id = requestAnimationFrame(frame);
@@ -143,7 +147,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
       cancelAnimationFrame(id);
       removeEventListener("resize", again);
     };
-  }, [line, sky, trip, km, side, m, day, picks, playing, live]);
+  }, [line, sky, trip, km, side, m, day, picks, playing, live, nowSeen[0]?.name]);
 
   // 타는 중: 위치를 잡으면 선로 위 지점으로, 못 잡으면 표에 적힌 시각으로
   const liveOn = live !== "off";
@@ -251,7 +255,6 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   };
 
   const tunnel = tunnelAt(line, km);
-  const nowSeen = all.filter((s) => s.side === side && m >= s.start && m <= s.end);
   const passed = [...line.stations].filter((s) => (s.km - km) * direction(trip) <= 0.3 && (s.km - trip.from.km) * direction(trip) >= 0);
   const lastSt = direction(trip) === 1 ? passed.at(-1) : passed[0];
   const pct = (min: number) => ((min - trip.dep) / (trip.arr - trip.dep)) * 100;
@@ -259,6 +262,20 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   const dark = !isLight(day, m);
 
   const headline = dark ? "해가 져서 창밖이 어둡습니다" : tunnel ? "터널 안입니다" : nowSeen.length ? `${nowSeen.map((s) => s.name).join(", ")}이 보입니다` : next ? `${duration(next.start - m)} 뒤 ${next.name}` : `${SIDE[side]}에 더 남은 산이 없습니다`;
+
+  const city = `${line.stations[0].name}–${line.stations[1].name}`;
+  const now = nowSeen[0] && info[nowSeen[0].name];
+  const rows = (sd: Side, urban: boolean) =>
+    all.filter((s) => s.side === sd && s.urban === urban).map((s) => (
+                      <li key={s.name} data-night={!isLight(day, s.start) || undefined}>
+                        <button onClick={() => go(s)} aria-label={`${clock(s.start)} ${s.name} 창밖 보기`}>
+                          <time>{clock(s.start)}</time>
+                          <b>{s.name}</b>
+                          <span>{isLight(day, s.start) ? `${duration(s.end - s.start)}` : "어두움"}</span>
+                        </button>
+                        {info[s.name] && <a href={info[s.name].url} target="_blank" rel="noreferrer">GenRank.com {info[s.name].categoryName} {info[s.name].rank}위</a>}
+                      </li>
+                    ));
 
   return (
     <>
@@ -302,6 +319,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
         <figcaption>
           <strong>{headline}</strong>
           <span>{clock(m)} · {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`} · 높이는 늘려 그림</span>
+          {now && !tunnel && !dark && <a href={now.url} target="_blank" rel="noreferrer">{nowSeen[0].name}: GenRank.com {now.categoryName} {now.rank}위{week && `, ${week}`}</a>}
         </figcaption>
       </figure>
 
@@ -343,9 +361,9 @@ export default function Ride({ line, picks, info, week, start }: Props) {
 
       <section className="verdict" aria-labelledby="v">
         <h2 id="v">
-          {!all.length ? "이 구간에서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL === nR ? `양쪽 모두 ${nL}곳, 마음에 드는 산 쪽으로` : `${SIDE[better]}에 앉으세요`}
+          {!all.length ? "이 구간에서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL + nR === 0 ? "산은 있지만 건물에 가릴 수 있습니다" : nL === nR ? `양쪽 모두 ${nL}곳, 마음에 드는 산 쪽으로` : `${SIDE[better]}에 앉으세요`}
         </h2>
-        {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다. 맑은 날 지형만 놓고 계산했습니다. 건물이 많은 {line.stations[0].name}–{line.stations[1].name} 사이는 아래에 적되 이 숫자에서는 뺐습니다.</p>}
+        {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다. 맑은 날 지형만 놓고 계산했습니다. 건물이 많은 {city} 사이는 따로 적었습니다.</p>}
         {all.length === 0 && <p>출발역이나 도착역을 바꿔 보세요. 창에는 지나가는 다른 봉우리 이름이 그대로 나옵니다.</p>}
         {all.length > 0 && (
           <>
@@ -354,18 +372,15 @@ export default function Ride({ line, picks, info, week, start }: Props) {
                 <div key={sd} data-on={sd === side || undefined}>
                   <h3>{SIDE[sd]}</h3>
                   <ul>
-                    {all.filter((s) => s.side === sd).map((s) => (
-                      <li key={s.name} data-night={!isLight(day, s.start) || undefined}>
-                        <button onClick={() => go(s)} aria-label={`${clock(s.start)} ${s.name} 창밖 보기`}>
-                          <time>{clock(s.start)}</time>
-                          <b>{s.name}</b>
-                          <span>{isLight(day, s.start) ? `${s.urban ? "건물에 가릴 수 있음, " : ""}${duration(s.end - s.start)}` : "어두움"}</span>
-                        </button>
-                        {info[s.name] && <a href={info[s.name].url} target="_blank" rel="noreferrer">GenRank.com {info[s.name].categoryName} {info[s.name].rank}위</a>}
-                      </li>
-                    ))}
-                    {!all.some((s) => s.side === sd) && <li className="none">보이는 산이 없습니다</li>}
+                    {rows(sd, false)}
+                    {!all.some((s) => s.side === sd && !s.urban) && <li className="none">{city} 말고는 보이는 산이 없습니다</li>}
                   </ul>
+                  {all.some((s) => s.side === sd && s.urban) && (
+                    <details open={nL + nR === 0}>
+                      <summary>건물이 많은 {city} 사이 {all.filter((s) => s.side === sd && s.urban).length}곳</summary>
+                      <ul>{rows(sd, true)}</ul>
+                    </details>
+                  )}
                 </div>
               ))}
             </div>

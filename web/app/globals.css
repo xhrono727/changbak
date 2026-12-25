@@ -22,7 +22,8 @@ button:disabled{opacity:.4;cursor:default}
 .ticket span{display:block;font-size:13px;color:var(--soft)}
 .ticket select,.ticket input{width:100%;min-width:0;height:38px;border:0;background:none;padding:0;font-size:18px;font-weight:600;border-radius:0}
 .hint{margin:8px 0 0;font-size:14px;color:var(--soft)}
-.window{position:relative;margin:16px 0 0}
+.answer{margin:16px 0 0}.answer h2{font-size:clamp(25px,4vw,36px);margin:0;color:var(--mark)}.answer p{margin:2px 0 0}
+.window{position:relative;margin:14px 0 0}
 .window canvas{display:block;width:100%;height:clamp(300px,46vw,470px);border:10px solid var(--frame);border-radius:30px;background:#d9e0de}
 .window figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;padding:10px 2px 0}
 .window strong{font:600 21px/1.35 var(--serif)}
@@ -59,11 +60,11 @@ button:disabled{opacity:.4;cursor:default}
 .table [data-night] b{color:var(--soft);font-weight:400}
 details{margin-top:10px;border-top:1px solid var(--line)}summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:15px;color:var(--soft)}
 .window figcaption a{flex-basis:100%;font-size:13px;color:var(--soft)}
-.hidden-list{margin-top:44px;border-top:2px solid var(--ink)}.hidden-list h2{font-size:clamp(22px,3.4vw,30px);margin:16px 0 4px}.hidden-list>p{margin:0 0 14px}
+.top-three .list{margin:0}.top-three .list p{grid-column:1/-1;margin:0;font-size:15px}.hidden-list,main>.top-three{margin-top:44px;border-top:2px solid var(--ink)}.hidden-list h2,main>.top-three h2{font-size:clamp(22px,3.4vw,30px);margin:16px 0 4px}.hidden-list>p{margin:0 0 14px}
 .table .none{padding:12px 0;color:var(--soft)}
 .do{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .verdict .src,.src{font-size:14px;color:var(--soft);margin-top:20px}
-.notice{border-left:0;border-top:1px solid var(--mark);border-bottom:1px solid var(--mark);padding:10px 0;margin:0 0 16px}
+.notice{border-left:0;border-top:1px solid var(--mark);border-bottom:1px solid var(--mark);padding:10px 0;margin:0 0 16px}.notice p{margin:0}.notice button{margin-top:10px}
 .page{max-width:720px;padding:28px 0 0}
 .page h1{font-size:clamp(27px,5vw,40px)}
 .page h2{font-size:23px;margin:32px 0 6px}

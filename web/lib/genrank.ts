@@ -1,4 +1,5 @@
 import "server-only";
+import { after } from "next/server";
 
 // GenRank.com API v2. 키는 서버에서만 읽고, 받은 응답은 저장해 쓴다.
 const BASE = "https://www.genrank.com/api/v2";
@@ -12,7 +13,7 @@ const LISTS = [
 const HOUR = 3600;
 
 export type Pick = { name: string; slug: string; rank: number; category: string; categoryName: string };
-export type Picks = { ok: true; week: string; picks: Pick[] } | { ok: false; reason: "key" | "limit" | "down" };
+export type Picks = { ok: true; week: string; picks: Pick[] } | { ok: false; reason: "key" | "limit" | "down" | "slow" };
 
 class ApiError extends Error {
   constructor(public status: number) {
@@ -57,6 +58,18 @@ export async function loadPicks(): Promise<Picks> {
     console.error("GenRank API 응답 실패", status || String(e));
     return { ok: false, reason: status === 429 ? "limit" : status === 401 || status === 403 ? "key" : "down" };
   }
+}
+
+/** 화면은 이만큼만 기다린다. 늦으면 늦다고 알리고, 받던 응답은 마저 받아 다음 요청에 쓴다. */
+const PATIENCE = 2500;
+export async function loadPicksSoon(): Promise<Picks> {
+  const coming = loadPicks();
+  after(() => coming);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const slow = new Promise<Picks>((ok) => {
+    timer = setTimeout(() => ok({ ok: false, reason: "slow" }), PATIENCE);
+  });
+  return Promise.race([coming, slow]).finally(() => clearTimeout(timer));
 }
 
 export const entityUrl = (slug: string) => `https://www.genrank.com/ko-kr/e/${slug}`;

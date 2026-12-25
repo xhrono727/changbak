@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${m.name}, 기차에서 보일까`,
     description: on.length
       ? `${m.name}은 ${names.join(", ")} 고속열차 창밖으로 보입니다. 어느 역 사이에서 어느 쪽 창으로 보이는지 지형으로 계산했습니다.`
-      : `${m.name}은 용산–목포, 서울–부산 고속열차 창밖으로 보이지 않습니다. 무엇에 가리는지 지형으로 살펴봤습니다.`,
+      : `${m.name}은 용산–목포, 서울–부산 고속열차 창밖으로 보이지 않습니다. ${LINES.some((l) => m.on[l]) ? "선로가 얼마나 가까이 지나고 왜 안 보이는지 지형으로 살펴봤습니다." : "두 노선 모두 40km 넘게 떨어져 지나갑니다."}`,
     alternates: { canonical: `/mountain/${encodeURIComponent(m.name)}` },
   };
 }

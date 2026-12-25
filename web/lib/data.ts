@@ -2,7 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { entityUrl, loadPicks } from "./genrank";
+import { entityUrl, loadPicks, loadPicksSoon } from "./genrank";
 import type { Line, Peak, Side } from "./line";
 import { findPlace, type Place } from "./match";
 
@@ -30,8 +30,8 @@ const loadPeaks = cache(async (slug: LineSlug): Promise<Map<string, FullPeak>> =
 });
 
 /** AI가 추천한 산을 봉우리와 맞추고, 노선마다 보이는지 붙인다. */
-export const loadMountains = cache(async () => {
-  const [gazetteer, res, ...perLine] = await Promise.all([read(path.join(process.cwd(), "data", "gazetteer.json")) as Promise<Record<string, Place>>, loadPicks(), ...LINES.map((l) => loadPeaks(l))]);
+const build = async (picks: typeof loadPicks) => {
+  const [gazetteer, res, ...perLine] = await Promise.all([read(path.join(process.cwd(), "data", "gazetteer.json")) as Promise<Record<string, Place>>, picks(), ...LINES.map((l) => loadPeaks(l))]);
   if (!res.ok) return { ok: false as const, reason: res.reason, mountains: [] as Mountain[] };
   const out = new Map<string, Mountain>();
   for (const p of res.picks) {
@@ -45,7 +45,18 @@ export const loadMountains = cache(async () => {
     out.set(hit.base, { name: hit.base, place: hit.place, on, genrank: { name: p.name, url: entityUrl(p.slug), rank: p.rank, category: p.category, categoryName: p.categoryName } });
   }
   return { ok: true as const, week: res.week, mountains: [...out.values()] };
-});
+};
+/** 화면용. 추천 목록이 늦으면 기다리지 않고 늦다고 알린다. */
+export const loadMountains = cache(() => build(loadPicksSoon));
+/** 사이트맵과 공유 그림용. 끝까지 기다린다. */
+export const loadMountainsFully = cache(() => build(loadPicks));
+
+const TOP = "places-travel-mountains";
+/** 산 순위 1~3위. 셋 다 봉우리와 맞췄을 때만 돌려준다. */
+export function topThree(mountains: Mountain[]): Mountain[] {
+  const top = [1, 2, 3].map((r) => mountains.find((m) => m.genrank.category === TOP && m.genrank.rank === r));
+  return top.every((m) => m !== undefined) ? top : [];
+}
 
 export const visibleOn = (m: Mountain, l: LineSlug) => (m.on[l]?.spans.length ?? 0) > 0;
 export const isVisible = (m: Mountain) => LINES.some((l) => visibleOn(m, l));

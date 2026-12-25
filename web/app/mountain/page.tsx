@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Notice from "../../components/notice";
+import TopThree from "../../components/top-three";
 import { isVisible, loadMountains, type Mountain } from "../../lib/data";
 import { categoryUrl, weekLabel } from "../../lib/genrank";
 
@@ -29,6 +30,7 @@ export default async function Page() {
     <div className="page">
       <h1>AI가 추천한 산 {res.mountains.length}곳 가운데 {seen.length}곳이 창밖으로 보입니다</h1>
       <p>용산–목포와 서울–부산 고속열차 기준입니다. 출처: <a href={categoryUrl("places-travel-mountains")}>GenRank.com 산 및 등산로</a>, {weekLabel(res.week)} 측정.</p>
+      <TopThree mountains={res.mountains} week={res.week} />
       <h2>보이는 산</h2>
       <ul className="list">{seen.map((m) => <Row key={m.name} m={m} />)}</ul>
       <h2>가까이 지나가도 안 보이는 산</h2>

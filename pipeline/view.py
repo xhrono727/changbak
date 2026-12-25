@@ -116,7 +116,7 @@ def main(cfg_path, route, peaks, tiles, out_json, out_bin):
                                                "side": "R" if rel[b] > 0 else "L", "best": round(float(s[b]), 1),
                                                "km": round(float(d[b]), 1), "rise": round(float(rise[b]), 1)})
         entry["spans"] = [x for x in entry["spans"] if x["to"] - x["from"] >= 0.5]
-        if entry["spans"] or (elev > 250 and entry["nearest_km"] < MAX_KM):
+        if entry["spans"] or entry["nearest_km"] < MAX_KM:
             if not entry["spans"]:
                 # 왜 안 보이는지: 가장 가까운 지점에서 무엇이 가리는가
                 j = int(np.where(tun, 1e9, d).argmin())
@@ -125,8 +125,10 @@ def main(cfg_path, route, peaks, tiles, out_json, out_bin):
                 dd = d[j] * f
                 a = np.where((dd > 0.1) & (dd < d[j] - 0.35), (prof - eye[j] - drop(dd)) / np.maximum(dd, 1e-6), -1e9)
                 w = int(a.argmax())
-                entry["blocked"] = {"at": round(float(s[j]), 1), "km": round(float(d[j]), 1), "eye": int(eye[j]),
-                                    "by_km": round(float(dd[w]), 1), "by_m": int(prof[w]), "profile": [int(x) for x in prof]}
+                # 가리는 땅이 정말 있을 때만 적는다 (작거나 앞뒤로 비껴 있어 뺀 산도 있다)
+                if a[w] >= (elev - eye[j] - drop(d[j])) / d[j]:
+                    entry["blocked"] = {"at": round(float(s[j]), 1), "km": round(float(d[j]), 1), "eye": int(eye[j]),
+                                        "by_km": round(float(dd[w]), 1), "by_m": int(prof[w]), "profile": [int(x) for x in prof]}
             found.append(entry)
 
     # 2. 창밖 능선 (앞, 중간, 먼 산 세 겹)

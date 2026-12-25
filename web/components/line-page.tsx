@@ -4,6 +4,7 @@ import { weekLabel } from "../lib/genrank";
 import { clock, parseClock, typicalMinutes } from "../lib/line";
 import Notice from "./notice";
 import Ride from "./ride";
+import TopThree from "./top-three";
 
 export type Query = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -36,13 +37,14 @@ export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }
       </nav>
       {!res.ok && <Notice reason={res.reason} />}
       <Ride
-        key={slug}
+        key={`${slug}-${res.ok}`}
         line={line}
         picks={seen.map((m) => toPeak(m, slug))}
         info={Object.fromEntries(seen.map((m) => [m.name, { url: m.genrank.url, rank: m.genrank.rank, categoryName: m.genrank.categoryName }]))}
         week={res.ok ? weekLabel(res.week) : null}
         start={{ from, to, dep: clock(dep), arr: clock(arr), date, side: side === "L" || side === "R" ? side : null }}
       />
+      {res.ok && <TopThree mountains={res.mountains} week={res.week} />}
       {res.ok && hidden.length > 0 && (
         <section className="hidden-list">
           <h2>AI는 추천했지만 이 기차에서는 안 보이는 산</h2>

@@ -1,0 +1,77 @@
+/* ==== 휴대폰 (620px 이하) ====
+ * 390x844에서 기차표, 앉을 쪽, 열차 창이 스크롤 없이 한 화면에 들어오게 맞췄다.
+ * 입력 글자는 16px 이상이라 iPhone에서 화면이 확대되지 않고, 버튼과 메뉴는 높이 40px 이상이다.
+ */
+@media (max-width: 620px) {
+  header {
+    padding-top: 6px;
+  }
+  .section text {
+    font-size: 25px;
+  }
+  .ticket {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .ticket label {
+    grid-column: span 3;
+  }
+  .ticket label:nth-child(n + 3) {
+    grid-column: span 2;
+  }
+  .ticket label:nth-child(3) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .ticket label:nth-child(n + 4) {
+    padding-left: 9px;
+  }
+  .ticket input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+  .ticket label:nth-child(n + 3) {
+    border-top: 1px dashed var(--line);
+  }
+  .ticket label {
+    padding-right: 4px;
+  }
+  .ticket select,
+  .ticket input {
+    font-size: 16px;
+  }
+  .intro {
+    margin: 16px 0 10px;
+  }
+  .lines {
+    margin-bottom: 10px;
+  }
+  .window {
+    margin-left: -10px;
+    margin-right: -10px;
+  }
+  .window figcaption {
+    padding-inline: 12px;
+  }
+  .window canvas {
+    height: 264px;
+    border-width: 7px;
+    border-radius: 24px;
+  }
+  .rail li:not([data-end]) {
+    display: none;
+  }
+  .play button,
+  .do > * {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+  .play button {
+    flex-basis: 40%;
+  }
+  .play .main {
+    flex-basis: 100%;
+  }
+  .table {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}

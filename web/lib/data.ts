@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
 import { entityUrl, loadPicks, loadPicksSoon } from "./genrank";
-import type { Line, Peak, Side } from "./line";
+import { sights, typicalMinutes, type Line, type Peak, type Side, type Station } from "./line";
 import { findPlace, type Place } from "./match";
 
 export type Span = { from: number; to: number; side: Side; best: number; km: number; rise: number };
@@ -32,7 +32,7 @@ const loadPeaks = cache(async (slug: LineSlug): Promise<Map<string, FullPeak>> =
 /** AI가 추천한 산을 봉우리와 맞추고, 노선마다 보이는지 붙인다. */
 const build = async (picks: typeof loadPicks) => {
   const [gazetteer, res, ...perLine] = await Promise.all([read(path.join(process.cwd(), "data", "gazetteer.json")) as Promise<Record<string, Place>>, picks(), ...LINES.map((l) => loadPeaks(l))]);
-  if (!res.ok) return { ok: false as const, reason: res.reason, mountains: [] as Mountain[] };
+  if (!res.ok) return { ok: false as const, reason: res.reason, message: res.message, mountains: [] as Mountain[] };
   const out = new Map<string, Mountain>();
   for (const p of res.picks) {
     const hit = findPlace(p.name, gazetteer);
@@ -63,3 +63,19 @@ export const isVisible = (m: Mountain) => LINES.some((l) => visibleOn(m, l));
 
 /** 창에 이름을 붙일 산 (이름, 위도, 경도, 높이, 보이는 구간) */
 export const toPeak = (m: Mountain, l: LineSlug): Peak => [m.name, m.place.lat, m.place.lon, m.place.elev, m.on[l]!.spans.map((s) => [s.from, s.to, s.side, s.rise])];
+
+export type Seat = { L: string[]; R: string[] };
+/** 그 구간을 낮에 갈 때 왼쪽과 오른쪽 창에서 보이는 산. 건물이 많은 구간은 뺀다. */
+export function seat(mountains: Mountain[], line: Line, from: Station, to: Station): Seat {
+  const slug = line.slug as LineSlug;
+  const picks = mountains.filter((m) => visibleOn(m, slug)).map((m) => toPeak(m, slug));
+  const seen = sights(picks, line, { from, to, dep: 0, arr: typicalMinutes(line, from, to) }).filter((s) => !s.urban);
+  const names = (side: Side) => [...new Set(seen.filter((s) => s.side === side).sort((a, b) => b.rise - a.rise).map((s) => s.name))];
+  return { L: names("L"), R: names("R") };
+}
+export const seatPath = (line: { slug: string }, from: Station, to: Station) => `/line/${line.slug}/${from.slug}/${to.slug}`;
+/** "왼쪽 창에 앉으세요"에 해당하는 짧은 답 */
+export function seatAnswer({ L, R }: Seat): string {
+  if (!L.length && !R.length) return "보이는 산 없음";
+  return L.length === R.length ? `양쪽 ${L.length}곳씩` : L.length > R.length ? `왼쪽 창 ${L.length}곳, 오른쪽 ${R.length}곳` : `오른쪽 창 ${R.length}곳, 왼쪽 ${L.length}곳`;
+}

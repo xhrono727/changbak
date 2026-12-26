@@ -13,7 +13,17 @@ const LISTS = [
 const HOUR = 3600;
 
 export type Pick = { name: string; slug: string; rank: number; category: string; categoryName: string };
-export type Picks = { ok: true; week: string; picks: Pick[] } | { ok: false; reason: "key" | "limit" | "down" | "slow" };
+export type Picks = { ok: true; week: string; picks: Pick[] } | ({ ok: false } & Failure);
+export type Failure = { reason: "key" | "limit" | "down" | "slow"; message: string };
+
+/** 추천 목록을 받지 못했을 때 화면에 그대로 나오는 말 (components/notice.tsx) */
+const MESSAGES: Record<Failure["reason"], string> = {
+  slow: "GenRank.com 응답이 늦어 추천 목록을 기다리고 있습니다. 받는 대로 산 이름을 채웁니다.",
+  down: "GenRank.com이 지금 답하지 않습니다. 잠시 뒤 새로 고쳐 주세요.",
+  limit: "GenRank.com에서 오늘 읽을 수 있는 횟수를 다 썼습니다. 내일 다시 열어 주세요.",
+  key: "GenRank.com 접속 키가 없거나 맞지 않아 추천 목록을 읽지 못했습니다.",
+};
+const fail = (reason: Failure["reason"]) => ({ ok: false as const, reason, message: MESSAGES[reason] });
 
 class ApiError extends Error {
   constructor(public status: number) {
@@ -40,11 +50,11 @@ type Rankings = {
 
 /** 끝난 측정 주를 여섯 시간마다 확인하고, 주가 바뀌었을 때만 순위를 새로 받는다. */
 export async function loadPicks(): Promise<Picks> {
-  if (!process.env.GENRANK_API_KEY) return { ok: false, reason: "key" };
+  if (!process.env.GENRANK_API_KEY) return fail("key");
   try {
     const { runs } = await get<Runs>("/runs?language=ko&scope=national&weeks=4", 6 * HOUR);
     const week = runs.filter((r) => r.status === "completed").map((r) => r.week_start).sort().at(-1);
-    if (!week) return { ok: false, reason: "down" };
+    if (!week) return fail("down");
     const pages = await Promise.all(
       LISTS.map(([c, offset]) => get<Rankings>(`/categories/${c}/rankings?language=ko&week=${week}&limit=100&offset=${offset}`, 30 * 24 * HOUR)),
     );
@@ -56,7 +66,7 @@ export async function loadPicks(): Promise<Picks> {
   } catch (e) {
     const status = e instanceof ApiError ? e.status : 0;
     console.error("GenRank API 응답 실패", status || String(e));
-    return { ok: false, reason: status === 429 ? "limit" : status === 401 || status === 403 ? "key" : "down" };
+    return fail(status === 429 ? "limit" : status === 401 || status === 403 ? "key" : "down");
   }
 }
 
@@ -67,7 +77,7 @@ export async function loadPicksSoon(): Promise<Picks> {
   after(() => coming);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const slow = new Promise<Picks>((ok) => {
-    timer = setTimeout(() => ok({ ok: false, reason: "slow" }), PATIENCE);
+    timer = setTimeout(() => ok(fail("slow")), PATIENCE);
   });
   return Promise.race([coming, slow]).finally(() => clearTimeout(timer));
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LINES, loadLine, loadMountains, toPeak, visibleOn, type LineSlug } from "../lib/data";
+import { LINES, loadLine, loadMountains, seat, seatAnswer, seatPath, toPeak, visibleOn, type LineSlug } from "../lib/data";
 import { weekLabel } from "../lib/genrank";
 import { clock, parseClock, typicalMinutes } from "../lib/line";
 import Notice from "./notice";
@@ -10,7 +10,7 @@ import TopThree from "./top-three";
 export type Query = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }) {
+export default async function LinePage({ slug, q, named = false }: { slug: LineSlug; q: Query; named?: boolean }) {
   const [lines, res] = await Promise.all([Promise.all(LINES.map((l) => loadLine(l))), loadMountains()]);
   const line = lines[LINES.indexOf(slug)];
   const station = (v: string | undefined, fallback: string) => (line.stations.some((s) => s.slug === v) ? v! : fallback);
@@ -29,23 +29,36 @@ export default async function LinePage({ slug, q }: { slug: LineSlug; q: Query }
 
   return (
     <>
-      <div className="intro">
-        <h1>이 기차, 어느 쪽 창에 앉을까</h1>
-        <p>AI가 추천한 산이 어느 창으로 몇 시 몇 분에 보이는지 알려 드립니다.</p>
-      </div>
-      <nav className="lines" aria-label="노선">
-        {lines.map((l) => <Link key={l.slug} href={`/line/${l.slug}`} aria-current={l.slug === slug ? "page" : undefined}>{l.name}</Link>)}
-      </nav>
-      <Saved />
-      {!res.ok && <Notice reason={res.reason} />}
       <Ride
-        key={`${slug}-${res.ok}`}
+        key={`${slug}-${from}-${to}-${res.ok}`}
         line={line}
         picks={seen.map((m) => toPeak(m, slug))}
         info={Object.fromEntries(seen.map((m) => [m.name, { url: m.genrank.url, rank: m.genrank.rank, categoryName: m.genrank.categoryName }]))}
         week={res.ok ? weekLabel(res.week) : null}
+        named={named}
         start={{ from, to, dep: clock(dep), arr: clock(arr), date, side: side === "L" || side === "R" ? side : null }}
-      />
+      >
+        <nav className="lines" aria-label="노선">
+          {lines.map((l) => <Link key={l.slug} href={`/line/${l.slug}`} aria-current={l.slug === slug ? "page" : undefined}>{l.name}</Link>)}
+        </nav>
+        <Saved />
+        {!res.ok && <Notice reason={res.reason} message={res.message} />}
+      </Ride>
+      {res.ok && (
+        <section className="hidden-list">
+          <h2>{get(from).name}에서 타면</h2>
+          <p>내리는 역에 따라 앉을 쪽이 달라집니다. 낮에 갈 때 보이는 산만 셌습니다.</p>
+          <ul className="list seats">
+            {line.stations.filter((s) => s.slug !== from).map((s) => (
+              <li key={s.slug}>
+                <Link href={seatPath(line, get(from), s)}>{get(from).name}→{s.name}</Link>
+                <span>{seatAnswer(seat(res.mountains, line, get(from), s))}</span>
+              </li>
+            ))}
+          </ul>
+          <Link className="go" href={seatPath(line, get(to), get(from))}>돌아오는 {get(to).name}→{get(from).name} 보기</Link>
+        </section>
+      )}
       {res.ok && <TopThree mountains={res.mountains} week={res.week} />}
       {res.ok && hidden.length > 0 && (
         <section className="hidden-list">

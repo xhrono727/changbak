@@ -91,7 +91,7 @@ function OnLine({ m, line }: { m: Mountain; line: Line }) {
 
 export default async function Page({ params }: Props) {
   const [{ name, res, m }, ...lines] = await Promise.all([find(params), ...LINES.map((l) => loadLine(l))]);
-  if (!res.ok) return <div className="page"><h1>{name}, 기차에서 보일까</h1><Notice reason={res.reason} /></div>;
+  if (!res.ok) return <div className="page"><h1>{name}, 기차에서 보일까</h1><Notice reason={res.reason} message={res.message} /></div>;
   if (!m) notFound();
   const seen = lines.filter((l) => visibleOn(m, l.slug as LineSlug));
   return (

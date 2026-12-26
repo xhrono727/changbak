@@ -8,7 +8,7 @@ const serif = Hahmlet({ weight: ["400", "600"], preload: false, variable: "--ser
 const sans = IBM_Plex_Sans_KR({ weight: ["400", "600"], preload: false, variable: "--sans" });
 
 // 꾸밈 규칙은 첫 HTML의 <style>에 넣는다. 열차 안처럼 통신이 느려도 꾸밈 파일을 기다리지 않고 바로 그린다.
-const css = readFileSync(join(process.cwd(), "styles/globals.css"), "utf8");
+const css = ["globals.css", "phone.css"].map((f) => readFileSync(join(process.cwd(), "app", f), "utf8")).join("\n");
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),

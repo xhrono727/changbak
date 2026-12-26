@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const sizes = [[320, 568], [360, 640], [375, 667], [390, 844], [412, 915], [768, 1024], [1440, 900]];
-const pages = ["/", "/line/seoul-busan", "/line/seoul-busan?from=gyeongju&to=ulsan", "/mountain", `/mountain/${encodeURIComponent("덕유산")}`, "/how"];
+const pages = ["/", "/line/seoul-busan", "/line/seoul-busan?from=gyeongju&to=ulsan", "/line/yongsan-mokpo/yongsan/gwangju-songjeong", "/mountain", `/mountain/${encodeURIComponent("덕유산")}`, "/how"];
 
 const measure = () => {
   const shown = (e) => e.getBoundingClientRect().width > 0;

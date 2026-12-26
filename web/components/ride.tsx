@@ -15,6 +15,9 @@ type Props = {
   picks: Peak[];
   info: Record<string, PickInfo>;
   week: string | null;
+  /** 제목에 역 이름을 넣는다 (구간마다 따로 열리는 주소) */
+  named: boolean;
+  children: React.ReactNode;
   start: { from: string; to: string; dep: string; arr: string; date: string; side: Side | null };
 };
 
@@ -41,7 +44,7 @@ function beep() {
   }
 }
 
-export default function Ride({ line, picks, info, week, start }: Props) {
+export default function Ride({ line, picks, info, week, named, children, start }: Props) {
   const [from, setFrom] = useState(start.from);
   const [to, setTo] = useState(start.to);
   const [dep, setDep] = useState(start.dep);
@@ -73,6 +76,9 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   const [nL, nR] = [total("L"), total("R")];
   const better: Side = nR > nL ? "R" : "L";
   const hero = (side: Side) => lit.filter((s) => s.side === side).sort((a, b) => +a.urban - +b.urban || b.rise - a.rise)[0];
+
+  // 답 옆에 이름을 적을 산: 앉을 쪽에서 가장 크게 보이는 셋
+  const best = lit.filter((s, i) => s.side === better && !s.urban && info[s.name] && lit.findIndex((x) => x.name === s.name && x.side === s.side) === i).sort((a, b) => b.rise - a.rise).slice(0, 3);
 
   const [side, setSide] = useState<Side>(start.side ?? better);
   const [minute, setMinute] = useState(() => {
@@ -125,7 +131,7 @@ export default function Ride({ line, picks, info, week, start }: Props) {
   // 주소에 여정을 담아 그대로 보낼 수 있게 한다
   const query = new URLSearchParams({ from, to, dep, arr, date, side }).toString();
   useEffect(() => {
-    if (!first.current) window.history.replaceState(null, "", `/line/${line.slug}?${query}`);
+    if (!first.current) window.history.replaceState(null, "", `/line/${line.slug}${named ? `/${from}/${to}` : ""}?${query}`);
   }, [query]);
 
   const nowSeen = all.filter((s) => s.side === side && m >= s.start && m <= s.end);
@@ -321,6 +327,11 @@ export default function Ride({ line, picks, info, week, start }: Props) {
 
   return (
     <>
+      <div className="intro">
+        <h1>{named ? `${trip.from.name}에서 ${trip.to.name}까지, 어느 쪽 창에 앉을까` : "이 기차, 어느 쪽 창에 앉을까"}</h1>
+        <p>AI가 추천한 산이 어느 창으로 몇 시 몇 분에 보이는지 알려 드립니다.</p>
+      </div>
+      {children}
       <form className="ticket" onSubmit={(e) => e.preventDefault()} aria-label="기차표">
         <label>
           <span>출발역</span>
@@ -351,7 +362,14 @@ export default function Ride({ line, picks, info, week, start }: Props) {
         <h2>
           {!week ? "추천 목록을 받으면 앉을 쪽을 알려 드립니다" : !all.length ? "이 구간에서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL + nR === 0 ? "산은 있지만 건물에 가릴 수 있습니다" : nL === nR ? `양쪽 모두 ${nL}곳, 마음에 드는 산 쪽으로` : `${SIDE[better]}에 앉으세요`}
         </h2>
-        {lit.length > 0 && <p>AI가 추천한 산이 왼쪽 창에서 {nL}곳, 오른쪽 창에서 {nR}곳 보입니다.</p>}
+        {lit.length > 0 && <p>AI 추천 산이 왼쪽 창 {nL}곳, 오른쪽 창 {nR}곳</p>}
+        {best.length > 0 && (
+          <p className="best">
+            {best.map((s) => (
+              <a key={s.name} href={info[s.name].url} target="_blank" rel="noreferrer">{s.name} {info[s.name].rank}위</a>
+            ))}
+          </p>
+        )}
         {week && <p className="from">출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}</p>}
         <div className="keep">
           <button onClick={toggleKeep} aria-pressed={kept}>{kept ? "담아 둠" : "이 기차 담아 두기"}</button>

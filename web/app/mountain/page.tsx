@@ -22,7 +22,7 @@ const Row = ({ m }: { m: Mountain }) => (
 
 export default async function Page() {
   const res = await loadMountains();
-  if (!res.ok) return <><h1>AI가 추천한 산, 기차에서 보일까</h1><Notice reason={res.reason} /></>;
+  if (!res.ok) return <><h1>AI가 추천한 산, 기차에서 보일까</h1><Notice reason={res.reason} message={res.message} /></>;
   const seen = res.mountains.filter(isVisible);
   const hidden = res.mountains.filter((m) => Object.keys(m.on).length > 0 && !isVisible(m));
   const far = res.mountains.filter((m) => !Object.keys(m.on).length);

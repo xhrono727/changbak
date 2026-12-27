@@ -64,6 +64,15 @@ export const isVisible = (m: Mountain) => LINES.some((l) => visibleOn(m, l));
 /** 창에 이름을 붙일 산 (이름, 위도, 경도, 높이, 보이는 구간) */
 export const toPeak = (m: Mountain, l: LineSlug): Peak => [m.name, m.place.lat, m.place.lon, m.place.elev, m.on[l]!.spans.map((s) => [s.from, s.to, s.side, s.rise])];
 
+/** 높이와 보임의 관계: 보이는 산 가운데 가장 높은 산, 그보다 높은 산들, 700m가 안 되는 산들 */
+export function byHeight(mountains: Mountain[]) {
+  const seen = mountains.filter(isVisible).sort((a, b) => b.place.elev - a.place.elev);
+  if (!seen.length) return null;
+  const low = mountains.filter((m) => m.place.elev < 700);
+  const higher = mountains.filter((m) => m.place.elev > seen[0].place.elev).sort((a, b) => b.place.elev - a.place.elev);
+  return { tallest: seen[0], higher, low: low.length, lowSeen: low.filter(isVisible).length };
+}
+
 /** 질문의 답에 나온 산. 둘레길이나 코스 이름은 산이 아니므로 뺀다. */
 export function answered(q: Question, mountains: Mountain[]): { m: Mountain; count: number }[] {
   const out = new Map<string, { m: Mountain; count: number }>();

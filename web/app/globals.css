@@ -457,6 +457,7 @@ summary {
   margin: 0;
   font-size: 15px;
 }
+.top-three .heights { margin: 14px 0 0; }
 .hidden-list,
 main > .top-three {
   margin-top: 44px;

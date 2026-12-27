@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Notice from "../../../components/notice";
-import { LINES, loadLine, loadMountains, visibleOn, type Blocked, type FullPeak, type LineSlug, type Mountain } from "../../../lib/data";
-import { weekLabel } from "../../../lib/genrank";
+import { answered, LINES, loadLine, loadMountains, visibleOn, type Blocked, type FullPeak, type LineSlug, type Mountain } from "../../../lib/data";
+import { loadQuestions, questionUrl, weekLabel } from "../../../lib/genrank";
 import type { Line, Side } from "../../../lib/line";
 
 type Props = { params: Promise<{ name: string }> };
@@ -93,6 +93,10 @@ export default async function Page({ params }: Props) {
   const [{ name, res, m }, ...lines] = await Promise.all([find(params), ...LINES.map((l) => loadLine(l))]);
   if (!res.ok) return <div className="page"><h1>{name}, 기차에서 보일까</h1><Notice reason={res.reason} message={res.message} /></div>;
   if (!m) notFound();
+  const asked = (await loadQuestions(res.week)).flatMap((q) => {
+    const hit = answered(q, res.mountains).find((a) => a.m === m);
+    return hit ? [{ q, count: hit.count }] : [];
+  });
   const seen = lines.filter((l) => visibleOn(m, l.slug as LineSlug));
   return (
     <div className="page">
@@ -100,6 +104,20 @@ export default async function Page({ params }: Props) {
       <h1>{seen.length ? `${m.name}은 ${seen.map((l) => l.name).join(", ")} 기차에서 보입니다` : `${m.name}은 이 기차들에서 보이지 않습니다`}</h1>
       <p className="src">높이 {m.place.elev.toLocaleString("ko")}m. 출처: <a href={m.genrank.url}>GenRank.com {m.genrank.name}</a>, {m.genrank.categoryName} {m.genrank.rank}위, {weekLabel(res.week)} 측정. AI 답변에 나온 순위이며 산의 좋고 나쁨이 아닙니다.</p>
       {[...lines].sort((a, b) => +visibleOn(m, b.slug as LineSlug) - +visibleOn(m, a.slug as LineSlug)).map((l) => <OnLine key={l.slug} m={m} line={l} />)}
+      {asked.length > 0 && (
+        <section>
+          <h2>{m.name}이 나온 질문</h2>
+          <ul className="list">
+            {asked.map(({ q, count }) => (
+              <li key={q.slug}>
+                <Link href={`/question/${q.slug}`}>{q.text}</Link>
+                <span>AI {q.ais}곳 중 {count}곳이 답함</span>
+                <a href={questionUrl(q.slug)}>GenRank.com에서 AI 답변 원문 보기, {weekLabel(res.week)}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <p><Link href={seen[0] ? `/line/${seen[0].slug}` : "/"} className="go">내 기차표로 시각 보기</Link></p>
     </div>
   );

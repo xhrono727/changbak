@@ -2,9 +2,9 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
-import { entityUrl, loadPicks, loadPicksSoon } from "./genrank";
+import { entityUrl, loadPicks, loadPicksSoon, type Question } from "./genrank";
 import { sights, typicalMinutes, type Line, type Peak, type Side, type Station } from "./line";
-import { findPlace, type Place } from "./match";
+import { baseName, findPlace, type Place } from "./match";
 
 export type Span = { from: number; to: number; side: Side; best: number; km: number; rise: number };
 export type Blocked = { at: number; km: number; eye: number; by_km: number; by_m: number; profile: number[] };
@@ -63,6 +63,16 @@ export const isVisible = (m: Mountain) => LINES.some((l) => visibleOn(m, l));
 
 /** 창에 이름을 붙일 산 (이름, 위도, 경도, 높이, 보이는 구간) */
 export const toPeak = (m: Mountain, l: LineSlug): Peak => [m.name, m.place.lat, m.place.lon, m.place.elev, m.on[l]!.spans.map((s) => [s.from, s.to, s.side, s.rise])];
+
+/** 질문의 답에 나온 산. 둘레길이나 코스 이름은 산이 아니므로 뺀다. */
+export function answered(q: Question, mountains: Mountain[]): { m: Mountain; count: number }[] {
+  const out = new Map<string, { m: Mountain; count: number }>();
+  for (const n of q.named) {
+    const m = mountains.find((x) => x.name === baseName(n.name));
+    if (m && !out.has(m.name)) out.set(m.name, { m, count: n.count });
+  }
+  return [...out.values()];
+}
 
 export type Seat = { L: string[]; R: string[] };
 /** 그 구간을 낮에 갈 때 왼쪽과 오른쪽 창에서 보이는 산. 건물이 많은 구간은 뺀다. */

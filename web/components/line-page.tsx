@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LINES, loadLine, loadMountains, seat, seatAnswer, seatPath, toPeak, visibleOn, type LineSlug } from "../lib/data";
-import { weekLabel } from "../lib/genrank";
+import { loadQuestions, weekLabel } from "../lib/genrank";
 import { clock, parseClock, typicalMinutes } from "../lib/line";
 import Notice from "./notice";
+import Questions from "./questions";
 import Ride from "./ride";
 import Saved from "./saved";
 import TopThree from "./top-three";
@@ -12,6 +13,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export default async function LinePage({ slug, q, named = false }: { slug: LineSlug; q: Query; named?: boolean }) {
   const [lines, res] = await Promise.all([Promise.all(LINES.map((l) => loadLine(l))), loadMountains()]);
+  const questions = res.ok ? await loadQuestions(res.week, 800) : [];
   const line = lines[LINES.indexOf(slug)];
   const station = (v: string | undefined, fallback: string) => (line.stations.some((s) => s.slug === v) ? v! : fallback);
   const [head, tail] = [line.stations[0].slug, line.stations.at(-1)!.slug];
@@ -60,6 +62,7 @@ export default async function LinePage({ slug, q, named = false }: { slug: LineS
         </section>
       )}
       {res.ok && <TopThree mountains={res.mountains} week={res.week} />}
+      {res.ok && <Questions questions={questions} mountains={res.mountains} week={res.week} title="AI에게 이렇게 물어 나온 산입니다" />}
       {res.ok && hidden.length > 0 && (
         <section className="hidden-list">
           <h2>AI는 추천했지만 이 기차에서는 안 보이는 산</h2>

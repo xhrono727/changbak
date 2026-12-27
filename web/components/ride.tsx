@@ -370,7 +370,7 @@ export default function Ride({ line, picks, info, week, named, children, start }
             ))}
           </p>
         )}
-        {week && <p className="from">출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}</p>}
+        {week && <p className="from">{best.length > 0 && "산을 누르면 원문. "}출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com</a>, {week}</p>}
         <div className="keep">
           <button onClick={toggleKeep} aria-pressed={kept}>{kept ? "담아 둠" : "이 기차 담아 두기"}</button>
           <span>{kept ? "맨 위에 있습니다. 다시 누르면 지웁니다." : "이 휴대폰에 남아, 다시 열면 맨 위에 나옵니다."}</span>

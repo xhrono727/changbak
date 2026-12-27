@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | ![첫 화면. 기차표 아래에 앉을 쪽과 열차 창이 나온다](docs/screens/phone-home.png) | ![왼쪽 창에서 보이는 산의 시각표](docs/screens/phone-list.png) | ![덕유산을 가리는 지형 단면](docs/screens/phone-hidden.png) | ![경주와 울산 사이에 보이는 산이 없다는 안내](docs/screens/phone-empty.png) |
 
-휴대폰 화면은 390×844 크기로 찍었습니다. [넓은 화면](docs/screens/desktop.png)도 있습니다.
+휴대폰 화면은 390×844 크기로 찍었습니다. [넓은 화면](docs/screens/desktop.png)과 [질문 페이지](docs/screens/phone-question.png)도 있습니다.
 
 - 배치: 기차표, 앉을 쪽, 열차 창 순서입니다. 390×844에서는 셋이 스크롤 없이 한 화면에 들어옵니다. 표를 고치지 않아도 기본 기차의 답이 먼저 나옵니다.
 - 색: 기차표 종이색, 산의 먹색, 창틀색을 바탕으로 쓰고, 벽돌색은 답과 지금 보이는 산을 가리킬 때 씁니다.
@@ -90,6 +90,7 @@
 | `/line/yongsan-mokpo`, `/line/seoul-busan` | 노선마다 앉을 쪽과 시각 |
 | `/line/yongsan-mokpo/yongsan/gwangju-songjeong`처럼 출발역과 도착역마다 하나 | "용산에서 광주송정까지, 어느 쪽 창에 앉을까"에 바로 답함 |
 | `/mountain` | GenRank.com 산 카테고리의 산 가운데 보이는 산과 안 보이는 산 |
+| `/question/mountain-trails-beginners-ko`처럼 질문마다 하나 | "초보자에게 가장 좋은 등산 코스는?"처럼 AI에게 물은 질문, 답에 나온 산 가운데 기차에서 보이는 산, AI 답변 원문 링크 |
 | `/mountain/덕유산`처럼 산마다 하나 | 그 산이 보이는 구간, 또는 가리는 지형의 단면 |
 | `/how` | 계산한 방법 |
 
@@ -118,6 +119,8 @@ npm test
 | `GET /api/v2/runs` | 끝난 측정 주 확인 | 6시간 |
 | `GET /api/v2/categories/places-travel-mountains/rankings` | AI가 추천한 산 | 주가 바뀔 때까지 (최대 30일) |
 | `GET /api/v2/categories/places-travel-parks/rankings` | 국립공원으로 추천한 산 | 같음 |
+| `GET /api/v2/categories/places-travel-mountains/questions` | 산 순위를 만든 질문 | 6시간 |
+| `GET /api/v2/questions/results` | 질문마다 AI가 답한 산. 이름과 답한 AI의 수만 남기고, 답변 글은 저장하지 않고 원문으로 연결합니다 | 주가 바뀔 때까지 (최대 30일) |
 
 순위는 AI 답변에 나온 순서일 뿐, 산의 품질이 아닙니다. 저장소에는 GenRank.com 응답을 넣지 않습니다.
 

@@ -2,7 +2,7 @@
  * 창밖의 꾸밈 규칙
  * 화면을 위에서 아래로, 앉은 자리에서 보이는 차례대로 놓았다: 객실 벽과 창, 창턱, 선반 위 기차표, 그 아래로 노선도.
  * 색: 객실의 회색, 표지판의 파랑, 창밖의 초록. 주황은 지금 보이는 산과 고른 것에만 쓴다.
- * 글꼴: Pretendard 하나. 크기와 굵기로만 나눈다.
+ * 글꼴: 창에 적은 답, 역 이름, 산 이름, 제목은 손으로 자른 간판 글씨에서 온 도현. 나머지는 Pretendard.
  * 휴대폰: 620px 이하 규칙은 phone.css에 모았다.
  */
 :root {
@@ -15,6 +15,7 @@
   --now: #e8421a;
   --land: #eef4ea;
   --line: #ccd3d8;
+  --sign: "Do Hyeon", "Pretendard Variable", sans-serif;
 }
 *,
 *::before,
@@ -41,14 +42,16 @@ a {
 }
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 800;
-  line-height: 1.22;
-  letter-spacing: -0.035em;
+  font-family: var(--sign);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 ul,
@@ -65,7 +68,6 @@ input {
   color: inherit;
 }
 button,
-.do a,
 .go {
   display: inline-block;
   min-height: 46px;
@@ -112,9 +114,7 @@ header {
   padding-inline: max(24px, calc((100% - 1072px) / 2));
 }
 .mark {
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font: 400 28px var(--sign);
   text-decoration: none;
 }
 header nav {
@@ -151,7 +151,7 @@ header nav a:hover {
   padding-block: 4px 14px;
 }
 .intro h1 {
-  font-size: 25px;
+  font-size: 28px;
 }
 .intro p {
   font-weight: 500;
@@ -180,9 +180,8 @@ header nav a:hover {
   pointer-events: none;
 }
 .answer h2 {
-  font-size: clamp(46px, 5.4vw, 64px);
-  line-height: 1.08;
-  letter-spacing: -0.05em;
+  font-size: clamp(54px, 6.2vw, 76px);
+  line-height: 1.02;
 }
 .answer h2[data-long] {
   font-size: clamp(30px, 3.6vw, 42px);
@@ -308,10 +307,7 @@ header nav a:hover {
 .window strong {
   max-width: calc(100% - 130px);
   color: var(--ink);
-  font-size: 23px;
-  font-weight: 800;
-  line-height: 1.35;
-  letter-spacing: -0.035em;
+  font: 400 27px/1.3 var(--sign);
 }
 .window figcaption span {
   color: var(--soft);
@@ -355,8 +351,7 @@ header nav a:hover {
   text-decoration: none;
 }
 .saved b {
-  font-size: 18px;
-  font-weight: 800;
+  font: 400 21px var(--sign);
 }
 .saved span {
   color: var(--blue);
@@ -469,9 +464,8 @@ header nav a:hover {
 }
 .ticket select {
   appearance: none;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-family: var(--sign);
+  font-size: 37px;
   cursor: pointer;
 }
 .ticket .leg input {
@@ -524,7 +518,7 @@ header nav a:hover {
 }
 /* ==== 선로를 따라 내려가는 노선도 ==== */
 .verdict > .in:first-child {
-  padding-block: 40px 22px;
+  padding-block: 44px 24px;
 }
 .verdict h2 {
   font-size: clamp(28px, 4vw, 40px);
@@ -585,7 +579,7 @@ header nav a:hover {
   font-size: 15px;
 }
 .stop b {
-  font-weight: 800;
+  font: 400 1.2em/1 var(--sign);
 }
 .stop time {
   font-variant-numeric: tabular-nums;
@@ -611,7 +605,7 @@ header nav a:hover {
 .hill::after {
   content: "";
   position: absolute;
-  top: 84px;
+  top: calc(var(--h) + 6px);
   background: var(--soft);
 }
 .hill::before {
@@ -653,7 +647,7 @@ header nav a:hover {
 .outline {
   display: block;
   width: 100%;
-  height: 78px;
+  height: var(--h, 60px);
 }
 .outline .near {
   fill: #1f6b45;
@@ -676,9 +670,7 @@ header nav a:hover {
   line-height: 1.25;
 }
 .hill b {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font: 400 28px/1.15 var(--sign);
 }
 .hill time {
   font-size: 19px;
@@ -707,15 +699,28 @@ header nav a:hover {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 24px;
-  max-width: 560px;
+  max-width: 480px;
   margin-inline: auto;
-  padding: 12px 18px;
-  background: #dbe3dc;
-  border-radius: 8px;
+  padding: 10px 0 6px;
+  background: var(--land);
   font-size: 14px;
+}
+.flats {
+  grid-column: 1 / -1;
+  width: 220px;
+  margin: 0 auto 8px;
+  fill: #8f9da5;
+}
+.flats .win {
+  fill: none;
+  stroke: var(--land);
+  stroke-width: 2.4;
+  stroke-dasharray: 4 3;
 }
 .city > p {
   grid-column: 1 / -1;
+  text-align: center;
+  text-wrap: balance;
 }
 .city details[open] {
   grid-column: 1 / -1;
@@ -724,6 +729,7 @@ header nav a:hover {
   min-height: 44px;
   padding: 11px 0;
   font-weight: 700;
+  text-align: center;
   cursor: pointer;
 }
 .city li {
@@ -731,6 +737,7 @@ header nav a:hover {
   justify-content: space-between;
   align-items: center;
   gap: 10px;
+  border-top: 1px solid #cddbd0;
 }
 .city li button {
   min-height: 42px;
@@ -745,8 +752,19 @@ header nav a:hover {
 .do {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 4px 24px;
   padding-top: 26px;
+}
+.do button:not(.main),
+.do a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
 }
 .src {
   font-size: 14px;
@@ -760,88 +778,164 @@ header nav a:hover {
 }
 /* ==== 역 전광판: 내리는 역마다 앉을 쪽 ==== */
 .board {
-  margin-top: 48px;
-  padding: 34px max(24px, calc((100% - 1072px) / 2)) 38px;
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 24px 64px;
+  margin-top: 52px;
+  padding: 44px max(24px, calc((100% - 1072px) / 2)) 48px;
   background: #11181d;
   color: #fff;
 }
 .board h2 {
-  font-size: clamp(26px, 3.4vw, 34px);
+  font-size: clamp(32px, 3.8vw, 44px);
 }
-.board > p {
-  margin-top: 4px;
+.board p {
+  margin: 6px 0 14px;
   color: #c4ccd2;
 }
-.seats {
-  margin: 18px 0 22px;
-  columns: 2;
-  column-gap: 48px;
+.board > div > a {
+  display: inline-block;
+  padding: 10px 0;
 }
-.seats li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  break-inside: avoid;
-  border-bottom: 1px solid #36424b;
+.board table {
+  margin: 0;
 }
-.seats a {
+.board th,
+.board td {
+  padding: 0;
+  height: 45px;
+  border-bottom: 1px solid #2b363e;
+}
+.board thead th {
+  height: 34px;
+  font-size: 14px;
+  color: #9fabb3;
+}
+.board th + th,
+.board td {
+  width: 88px;
+  text-align: right;
+}
+.board td {
+  font: 400 25px var(--sign);
+  color: #7d8a93;
+}
+.board [data-more] {
+  color: #ffc53d;
+}
+.board tbody th {
+  font: 400 23px var(--sign);
+  color: #fff;
+}
+.board tbody a {
+  display: block;
   padding: 9px 0;
-  font-size: 19px;
-  font-weight: 700;
   text-decoration: none;
 }
-.seats a:hover {
+.board tbody a:hover {
   text-decoration: underline;
 }
-.seats span {
-  color: #ffc53d;
-  font-weight: 600;
-  text-align: right;
+/* ==== 읽을거리: 왼쪽에 제목, 오른쪽에 내용 ==== */
+.top-three,
+.asked,
+.missed {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 14px 64px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 52px 24px 0;
+}
+.top-three h2,
+.asked h2,
+.missed h2,
+.page h2 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+.top-three li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.top-three .rank {
+  font: 400 24px var(--sign);
+}
+.top-three li p a,
+.names a:first-child,
+.asked-in li > a:first-child {
+  font-weight: 800;
+}
+.asked li {
+  margin-bottom: 14px;
+}
+.asked li > a {
+  font: 400 23px/1.3 var(--sign);
+  text-decoration: none;
+}
+.asked li > a::before {
+  content: open-quote;
+}
+.asked li > a::after {
+  content: close-quote;
+}
+.asked li > a:hover {
+  text-decoration: underline;
+}
+.asked li p {
+  font-size: 15px;
+}
+.top-three .src,
+.asked .src,
+.missed .src {
+  margin-top: 14px;
+}
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-bottom: 10px;
   font-variant-numeric: tabular-nums;
 }
+.names span {
+  white-space: nowrap;
+}
+.names .rank,
+.asked-in .rank,
+.hills .rank {
+  font-size: 14px;
+  color: var(--soft);
+}
 /* ==== 산 목록과 산마다의 설명 ==== */
-.hidden-list,
-main > .top-three {
-  max-width: 1120px;
-  margin: 52px auto 0;
-  padding-inline: 24px;
-}
-.page .hidden-list,
-.page .top-three {
-  margin-top: 40px;
-  padding: 0;
-}
-.hidden-list h2,
-.top-three h2,
-.page h2 {
-  font-size: clamp(23px, 3vw, 30px);
-}
-.hidden-list > p {
-  margin-top: 6px;
-}
 .page {
   max-width: 800px;
   margin: 0 auto;
   padding: 36px 24px 0;
 }
-.page h1 {
-  font-size: clamp(31px, 5.4vw, 48px);
-  line-height: 1.16;
-  letter-spacing: -0.045em;
+.page .top-three,
+.page .asked {
+  display: block;
+  padding: 0;
 }
-.page h1 + p {
+.page .top-three > div,
+.page .asked > div {
   margin-top: 12px;
 }
+.page h1 {
+  font-size: clamp(36px, 6vw, 56px);
+  line-height: 1.1;
+}
+.page h1 + p {
+  margin-top: 14px;
+}
 .page h2 {
-  margin-top: 40px;
+  margin-top: 44px;
 }
 .page p + p {
-  margin-top: 8px;
+  margin-top: 10px;
 }
 .page h2 + p {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .page > p > .go,
 .page > button {
@@ -851,56 +945,43 @@ main > .top-three {
   margin-bottom: 6px;
   font-weight: 600;
 }
-.list {
-  margin-top: 14px;
+.asked-in {
+  margin-top: 12px;
 }
-.list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 16px;
-  align-items: baseline;
-  padding: 12px 0;
-  border-top: 1px solid var(--line);
+.asked-in li {
+  margin-bottom: 14px;
 }
-.list li > a:first-child {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.35;
+.asked-in li > a:first-child {
+  font-size: 18px;
 }
-.list span {
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
+/* 산마다 창에서 보이는 만큼 크게. 땅에 나란히 세워 둔다 */
+.hills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 26px 20px;
+  margin-top: 28px;
 }
-.list li > a:last-child {
-  grid-column: 1 / -1;
-  justify-self: start;
-  font-size: 13px;
-  color: var(--soft);
+.hills li {
+  width: calc((100% - 60px) / 4);
 }
-.list li > p {
-  grid-column: 1 / -1;
+.hills li > a {
+  display: block;
+  text-decoration: none;
 }
-.list.hills li {
-  grid-template-columns: 132px minmax(0, 1fr) auto;
-  gap: 0 18px;
+.hills b {
+  display: block;
+  padding-top: 5px;
+  font: 400 23px/1.2 var(--sign);
 }
-.list.hills .outline {
-  grid-row: 1 / 3;
-  align-self: center;
-  height: 50px;
+.hills li > a:hover b {
+  text-decoration: underline;
 }
-.list.hills li > a:nth-of-type(1) {
-  font-size: 22px;
-  font-weight: 800;
-}
-.list.hills li > a:last-child {
-  grid-column: 2 / -1;
+.hills p {
+  font-size: 14px;
 }
 .heights {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  margin-top: 16px;
 }
 .page figure {
   margin: 20px 0;

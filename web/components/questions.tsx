@@ -6,20 +6,23 @@ import { questionUrl, weekLabel, type Question } from "../lib/genrank";
 export default function Questions({ questions, mountains, week, title }: { questions: Question[]; mountains: Mountain[]; week: string; title: string }) {
   if (!questions.length) return null;
   return (
-    <section className="hidden-list">
+    <section className="asked">
       <h2>{title}</h2>
-      <ul className="list">
-        {questions.map((q) => {
-          const all = answered(q, mountains);
-          return (
-            <li key={q.slug}>
-              <Link href={`/question/${q.slug}`}>{q.text}</Link>
-              <span>{all.length}곳 중 {all.filter((a) => isVisible(a.m)).length}곳 보임</span>
-              <a href={questionUrl(q.slug)}>GenRank.com에서 AI 답변 원문 보기, {weekLabel(week)}</a>
-            </li>
-          );
-        })}
-      </ul>
+      <div>
+        <ul>
+          {questions.map((q) => {
+            const all = answered(q, mountains);
+            const n = all.filter((a) => isVisible(a.m)).length;
+            return (
+              <li key={q.slug}>
+                <Link href={`/question/${q.slug}`}>{q.text}</Link>
+                <p>{n ? `AI가 꼽은 산 ${all.length}곳 중 ${n}곳이 기차에서 보여요.` : `AI가 꼽은 산 ${all.length}곳은 기차에서 안 보여요.`} <a href={questionUrl(q.slug)}>AI 답변 원문</a></p>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="src">질문과 답변 출처: GenRank.com, {weekLabel(week)}</p>
+      </div>
     </section>
   );
 }

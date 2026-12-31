@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { LINES, loadLine, loadMountains, seat, seatAnswer, seatPath, toPeak, visibleOn, type LineSlug } from "../lib/data";
+import { LINES, loadLine, loadMountains, seat, seatPath, toPeak, visibleOn, type LineSlug } from "../lib/data";
 import { loadQuestions, weekLabel } from "../lib/genrank";
 import { shapesOn } from "../lib/shape";
 import { clock, parseClock, typicalMinutes } from "../lib/line";
 import Notice from "./notice";
 import Questions from "./questions";
+import Rank from "./rank";
 import Ride from "./ride";
 import Saved from "./saved";
 import TopThree from "./top-three";
@@ -52,34 +53,42 @@ export default async function LinePage({ slug, q, named = false }: { slug: LineS
       </Ride>
       {res.ok && (
         <section className="board">
-          <h2>{get(from).name}에서 타면</h2>
-          <p>내리는 역에 따라 앉을 쪽이 달라집니다. 낮에 갈 때 보이는 산만 셌습니다.</p>
-          <ul className="seats">
-            {line.stations.filter((s) => s.slug !== from).map((s) => (
-              <li key={s.slug}>
-                <Link href={seatPath(line, get(from), s)}>{get(from).name}→{s.name}</Link>
-                <span>{seatAnswer(seat(res.mountains, line, get(from), s))}</span>
-              </li>
-            ))}
-          </ul>
-          <Link className="go" href={seatPath(line, get(to), get(from))}>돌아오는 {get(to).name}→{get(from).name} 보기</Link>
+          <div>
+            <h2>{get(from).name}에서 타면</h2>
+            <p>내리는 역마다 앉을 쪽이 달라요. 낮에 갈 때 보이는 산만 셌어요.</p>
+            <Link href={seatPath(line, get(to), get(from))}>반대로 {get(to).name}에서 {get(from).name} 가는 기차 보기</Link>
+          </div>
+          <table>
+            <thead><tr><th>내리는 역</th><th>왼쪽</th><th>오른쪽</th></tr></thead>
+            <tbody>
+              {line.stations.filter((s) => s.slug !== from).map((s) => {
+                const { L, R } = seat(res.mountains, line, get(from), s);
+                return (
+                  <tr key={s.slug}>
+                    <th scope="row"><Link href={seatPath(line, get(from), s)}>{s.name}</Link></th>
+                    <td data-more={L.length > R.length || undefined}>{L.length}</td>
+                    <td data-more={R.length > L.length || undefined}>{R.length}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </section>
       )}
       {res.ok && <TopThree mountains={res.mountains} week={res.week} />}
-      {res.ok && <Questions questions={questions} mountains={res.mountains} week={res.week} title="AI에게 이렇게 물어 나온 산입니다" />}
+      {res.ok && <Questions questions={questions} mountains={res.mountains} week={res.week} title="GenRank가 AI에게 물은 질문" />}
       {res.ok && hidden.length > 0 && (
-        <section className="hidden-list">
-          <h2>AI는 추천했지만 이 기차에서는 안 보이는 산</h2>
-          <p>선로가 40km 안쪽을 지나지만 앞산에 가리거나 너무 짧게 스칩니다. 이름을 누르면 어디서 막히는지 나옵니다.</p>
-          <ul className="list">
-            {hidden.map((m) => (
-              <li key={m.name}>
-                <Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link>
-                <span>선로에서 {m.on[slug]!.nearest_km}km</span>
-                <a href={m.genrank.url}>GenRank.com {m.genrank.categoryName} {m.genrank.rank}위, {weekLabel(res.week)}</a>
-              </li>
-            ))}
-          </ul>
+        <section className="missed">
+          <h2>가까이 지나가도 안 보이는 산</h2>
+          <div>
+            <p className="names">
+              {hidden.map((m) => (
+                <span key={m.name}><Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link> {m.on[slug]!.nearest_km}km <Rank m={m} /></span>
+              ))}
+            </p>
+            <p>AI가 추천했고 선로에서 40km 안에 있는데, 앞산에 가리거나 너무 잠깐 스쳐요. 이름을 누르면 어디서 막히는지 나와요.</p>
+            <p className="src">순위 출처: GenRank.com, {weekLabel(res.week)}</p>
+          </div>
         </section>
       )}
     </>

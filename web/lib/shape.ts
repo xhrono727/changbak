@@ -6,7 +6,7 @@ import { loadLine, type LineSlug, type Mountain, type Span } from "./data";
 import type { Side } from "./line";
 
 /** 창에서 본 산의 윤곽. 가까운 능선, 중간, 먼 능선 순서의 SVG 경로와 정상의 자리(0~300, 0~100). */
-export type Shape = { ridges: [string, string, string]; top: [number, number]; km: number };
+export type Shape = { ridges: [string, string, string]; top: [number, number]; km: number; tall: number };
 export const shapeKey = (name: string, side: Side) => `${name}|${side}`;
 
 const loadSky = cache((slug: LineSlug) => readFile(path.join(process.cwd(), "public", "lines", `${slug}.bin`)));
@@ -48,7 +48,7 @@ export async function shapeOf(m: Mountain, slug: LineSlug, side: Side): Promise<
   const y = (deg: number) => H - (deg / tall) * (H - 22);
   const ridge = (l: number) => `M${x(-halfFov + first * step).toFixed(0)} ${H}${cols.map((b) => `L${x(-halfFov + b * step).toFixed(0)} ${y(at(l, b)).toFixed(0)}`).join("")}V${H}Z`;
   const b = Math.max(0, Math.min(bins - 1, Math.round((az + halfFov) / step)));
-  return { km: k * stepKm, ridges: [ridge(0), ridge(1), ridge(2)], top: [Math.round(Math.max(8, Math.min(W - 8, x(az)))), Math.round(y(Math.max(at(0, b), at(1, b), at(2, b))))] };
+  return { km: k * stepKm, tall, ridges: [ridge(0), ridge(1), ridge(2)], top: [Math.round(Math.max(8, Math.min(W - 8, x(az)))), Math.round(y(Math.max(at(0, b), at(1, b), at(2, b))))] };
 }
 
 /** 그 노선에서 보이는 산 전부의 윤곽 */

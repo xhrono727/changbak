@@ -19,12 +19,12 @@ function tone(minute: number, s: { rise: number; set: number }): Tone {
 }
 
 /** 타는 달의 들과 숲. 겨울은 벼를 벤 논, 봄은 물을 댄 논, 여름은 벼, 가을은 익은 벼. */
-function season(date: string): { field: RGB; row: RGB; wood: RGB; leaf: number } {
+function season(date: string): { field: RGB; row: RGB; wood: RGB; leaf: number; bales: boolean } {
   const m = +date.slice(5, 7);
-  if (m >= 6 && m <= 8) return { field: [112, 160, 74], row: [84, 134, 58], wood: [46, 104, 58], leaf: 0.15 };
-  if (m >= 9 && m <= 11) return { field: [224, 178, 66], row: [192, 144, 44], wood: [166, 92, 42], leaf: 0.38 };
-  if (m >= 4 && m <= 5) return { field: [150, 178, 176], row: [112, 146, 122], wood: [104, 150, 82], leaf: 0.25 };
-  return { field: [206, 184, 122], row: [172, 148, 88], wood: [104, 98, 72], leaf: 0.3 };
+  if (m >= 6 && m <= 8) return { field: [112, 160, 74], row: [84, 134, 58], wood: [46, 104, 58], leaf: 0.15, bales: false };
+  if (m >= 9 && m <= 11) return { field: [224, 178, 66], row: [192, 144, 44], wood: [166, 92, 42], leaf: 0.38, bales: m === 11 };
+  if (m >= 4 && m <= 5) return { field: [150, 178, 176], row: [112, 146, 122], wood: [104, 150, 82], leaf: 0.25, bales: false };
+  return { field: [206, 184, 122], row: [172, 148, 88], wood: [104, 98, 72], leaf: 0.3, bales: true };
 }
 const seed = (n: number) => {
   const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -139,8 +139,8 @@ export function draw(
   const used: [number, number][] = [];
   const night = c.dim > 0.55;
   const label = (p: (typeof picks)[number], picked: boolean) => {
-    const size = picked ? (w < 620 ? 20 : 26) : 13;
-    ctx.font = `${picked ? 800 : 600} ${size}px ${o.font}`;
+    const size = picked ? (w < 620 ? 23 : 30) : 13;
+    ctx.font = picked ? `400 ${size}px "Do Hyeon", ${o.font}` : `600 ${size}px ${o.font}`;
     const tw = ctx.measureText(p.name).width;
     const pad = picked ? 11 : 0;
     const x = X(p.az);
@@ -202,41 +202,101 @@ function ground(ctx: CanvasRenderingContext2D, { w, h, base, flow, city, land, d
       ctx.ellipse(x + 14, base + 2, 15 + r * 9, 5 + r * 6, 0, Math.PI, 0);
       ctx.fill();
     });
-    // 논둑과 벼 줄
-    for (let i = 1; i < 9; i++) {
-      const u = (i / 9) ** 1.7;
-      ctx.fillStyle = dusk(land.row);
-      if (i % 3 === 0) ctx.fillRect(0, base + deep * u, w, 1.5 + u * 5);
-      else each(30 + u * 90, 24 + u * 330, (x) => ctx.fillRect(x, base + deep * u, 16 + u * 52, 1 + u * 3));
+    // 논: 크기와 빛깔이 조금씩 다른 배미가 이어지고, 사이로 논둑이 지나간다
+    const rows = [0, 0.09, 0.2, 0.36, 0.6, 1];
+    for (let i = 0; i < rows.length - 1; i++) {
+      const [y0, y1] = [base + deep * rows[i], base + deep * rows[i + 1]];
+      const gap = 90 + i * 70;
+      each(gap, 22 + i * 62, (x, n) => {
+        const r = seed(n * 7 + i * 131);
+        const lean = (y1 - y0) * 0.9;
+        const left = x + seed(n + i * 17) * gap * 0.35;
+        const right = x + gap + seed(n + 1 + i * 17) * gap * 0.35;
+        ctx.fillStyle = dusk(mix(land.field, land.row, r * 0.55));
+        ctx.beginPath();
+        ctx.moveTo(left, y0);
+        ctx.lineTo(right, y0);
+        ctx.lineTo(right - lean, y1);
+        ctx.lineTo(left - lean, y1);
+        ctx.fill();
+        // 벼를 심은 줄. 배미마다 있기도 하고 없기도 하다
+        ctx.strokeStyle = dusk(land.row);
+        ctx.lineWidth = 1 + i * 0.5;
+        ctx.beginPath();
+        if (r > 0.45) for (let u = 0.25; u < 1; u += 0.25) {
+          const y = y0 + (y1 - y0) * u;
+          ctx.moveTo(left - lean * u + 6, y);
+          ctx.lineTo(right - lean * u - 6 - r * 30, y);
+        }
+        ctx.moveTo(left, y0);
+        ctx.lineTo(left - lean, y1);
+        ctx.stroke();
+      });
+      ctx.fillStyle = dusk(mix(land.row, land.wood, 0.35));
+      ctx.fillRect(0, y0 - 0.5, w, 1 + i * 0.7);
     }
-    // 집과 비닐하우스
-    each(190, 44, (from, n) => {
-      const r = seed(n + 7);
-      const x = from + seed(n + 90) * 70;
-      const y = base + deep * (0.13 + seed(n + 23) * 0.08);
-      if (r < 0.36) return;
-      if (r < 0.56) {
-        for (let i = 0; i < 3; i++) {
-          ctx.fillStyle = dusk(i % 2 ? [226, 234, 236] : [240, 244, 243]);
+
+    const rect = (c: RGB | string, x: number, y: number, a: number, b: number) => {
+      ctx.fillStyle = typeof c === "string" ? c : dusk(c);
+      ctx.fillRect(x, y, a, b);
+    };
+    const pane = dim > 0.55 ? "#f3cf7a" : ([92, 104, 110] as RGB);
+    // 마을: 크기가 다른 집 몇 채가 붙어 있고, 더러는 옥상에 물탱크를 인 양옥이다
+    each(330, 44, (from, n) => {
+      if (seed(n + 5) < 0.18) return;
+      let x = from + seed(n + 90) * 120;
+      const many = 1 + Math.floor(seed(n + 61) * 3.6);
+      for (let i = 0; i < many; i++) {
+        const r = seed(n * 13 + i * 5 + 2);
+        const z = 0.62 + seed(n * 3 + i * 11) * 0.5;
+        const y = base + deep * (0.06 + seed(n + i * 29) * 0.07);
+        const wide = (32 + r * 22) * z;
+        if (r > 0.78) {
+          rect([222, 212, 196], x, y - 27 * z, wide, 27 * z);
+          rect([190, 178, 160], x - 2, y - 29 * z, wide + 4, 3 * z);
+          rect([176, 92, 70], x, y - 15 * z, wide, 2 * z);
+          for (const [a, b] of [[0.14, 23], [0.6, 23], [0.6, 10]]) rect(pane, x + wide * a, y - b * z, 8 * z, 6 * z);
+          rect([58, 128, 190], x + wide * 0.66, y - 37 * z, 9 * z, 8 * z);
+        } else {
+          rect([238, 232, 218], x, y - 13 * z, wide, 13 * z);
+          rect(pane, x + wide * 0.18, y - 9 * z, 6 * z, 5 * z);
+          if (r > 0.3) rect(pane, x + wide * 0.62, y - 9 * z, 7 * z, 9 * z);
+          ctx.fillStyle = dusk(r < 0.2 ? [120, 124, 128] : r < 0.42 ? [44, 98, 154] : r < 0.62 ? [170, 78, 56] : [70, 104, 84]);
           ctx.beginPath();
-          ctx.ellipse(x + 18 + i * 30, y, 15, 12, 0, Math.PI, 0);
+          ctx.moveTo(x - 5 * z, y - 12 * z);
+          ctx.lineTo(x + 5 * z, y - 21 * z);
+          ctx.lineTo(x + wide - 5 * z, y - 21 * z);
+          ctx.lineTo(x + wide + 5 * z, y - 12 * z);
           ctx.fill();
         }
-        return;
+        x += wide + 4 + r * 16;
       }
-      const wide = 34 + r * 16;
-      ctx.fillStyle = dusk([240, 235, 222]);
-      ctx.fillRect(x + 6, y - 15, wide, 15);
-      ctx.fillStyle = dim > 0.55 ? "#f3cf7a" : dusk([92, 104, 110]);
-      ctx.fillRect(x + 13, y - 10, 6, 5);
-      ctx.fillRect(x + wide - 8, y - 10, 6, 5);
-      ctx.fillStyle = dusk(r > 0.84 ? [198, 84, 52] : r > 0.68 ? [44, 104, 164] : [74, 116, 92]);
-      ctx.beginPath();
-      ctx.moveTo(x, y - 14);
-      ctx.lineTo(x + 11, y - 25);
-      ctx.lineTo(x + wide + 1, y - 25);
-      ctx.lineTo(x + wide + 12, y - 14);
-      ctx.fill();
+    });
+    // 비닐하우스
+    each(720, 58, (from, n) => {
+      const x = from + 380 + seed(n + 33) * 200;
+      for (let i = 0; i < 3 + Math.floor(seed(n + 8) * 4); i++) {
+        ctx.fillStyle = dusk(i % 2 ? [214, 224, 226] : [236, 241, 240]);
+        ctx.beginPath();
+        ctx.ellipse(x + i * 21, base + deep * 0.17, 11, 9, 0, Math.PI, 0);
+        ctx.fill();
+      }
+    });
+    // 가을걷이가 끝난 논에 놓인 하얀 볏짚 뭉치
+    if (land.bales) each(300, 120, (from, n) => {
+      if (seed(n + 71) < 0.3) return;
+      for (let i = 0; i < 2 + Math.floor(seed(n + 19) * 4); i++) {
+        const x = from + 40 + i * (17 + seed(n + i) * 26);
+        const y = base + deep * (0.3 + seed(n * 5 + i) * 0.13);
+        ctx.fillStyle = dusk([244, 246, 245]);
+        ctx.beginPath();
+        ctx.ellipse(x, y, 7, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = dusk([206, 213, 214]);
+        ctx.beginPath();
+        ctx.ellipse(x + 2.5, y, 3, 4.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
   }
 

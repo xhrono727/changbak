@@ -46,6 +46,7 @@ const measure = () => {
       if (m.over > 0 || m.cut || m.tap < 40 || m.text < 13 || m.field < 16) bad.push(`${width} ${path} ${JSON.stringify(m)}`);
     }
     await page.goto(base);
+    await page.waitForFunction(() => document.querySelector(".window canvas").width !== 300); // 창이 그려지면 버튼도 눌린다
     await page.getByRole("button", { name: "이 기차 담아 두기" }).click();
     await page.goto(`${base}/line/seoul-busan`);
     const kept = await page.locator(".saved li").count();

@@ -11,8 +11,9 @@
   .intro,
   .car > .saved,
   .car > .notice,
-  .hidden-list,
-  main > .top-three,
+  .top-three,
+  .asked,
+  .missed,
   .page {
     padding-inline: 18px;
   }
@@ -20,7 +21,7 @@
     padding-block: 0 10px;
   }
   .intro h1 {
-    font-size: 20px;
+    font-size: 23px;
   }
   .intro p {
     font-size: 14px;
@@ -33,7 +34,7 @@
     border-radius: 50px;
   }
   .pane canvas {
-    height: 366px;
+    height: 360px;
     border-width: 4px;
     border-radius: 42px;
   }
@@ -44,11 +45,11 @@
   }
   .answer h2 {
     max-width: 6em;
-    font-size: 42px;
+    font-size: 50px;
   }
   .answer h2[data-long] {
     max-width: none;
-    font-size: 27px;
+    font-size: 31px;
   }
   .answer p {
     margin-top: 6px;
@@ -73,7 +74,7 @@
   }
   .window strong {
     flex-basis: 100%;
-    font-size: 20px;
+    font-size: 24px;
   }
   .window figcaption span,
   .best {
@@ -88,7 +89,7 @@
     margin-bottom: 4px;
   }
   .ticket select {
-    font-size: 27px;
+    font-size: 31px;
   }
   .ticket .leg input {
     font-size: 18px;
@@ -132,15 +133,8 @@
     right: auto;
     left: -37px;
   }
-  .hill::before,
-  .hill::after {
-    top: 68px;
-  }
-  .outline {
-    height: 62px;
-  }
   .hill b {
-    font-size: 21px;
+    font-size: 25px;
   }
   .hill time {
     font-size: 16px;
@@ -149,21 +143,24 @@
     display: block;
     line-height: 1.35;
   }
-  .do > * {
+  .do .main {
     flex: 1 1 100%;
   }
-  .seats {
-    columns: 1;
+  .board,
+  .top-three,
+  .asked,
+  .missed {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .seats a {
-    font-size: 17px;
+  .board {
+    padding-inline: 18px;
   }
-  .seats span {
-    font-size: 14px;
+  .board th + th,
+  .board td {
+    width: 66px;
   }
-  .list.hills li {
-    grid-template-columns: 88px minmax(0, 1fr) auto;
-    gap: 0 12px;
+  .hills li {
+    width: calc((100% - 20px) / 2);
   }
   .look .outline {
     height: 140px;

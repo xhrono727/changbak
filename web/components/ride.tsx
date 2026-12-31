@@ -166,8 +166,12 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
   useEffect(() => {
     const again = () => latest.current();
     document.fonts?.ready.then(again);
+    document.fonts?.addEventListener("loadingdone", again);
     addEventListener("resize", again);
-    return () => removeEventListener("resize", again);
+    return () => {
+      document.fonts?.removeEventListener("loadingdone", again);
+      removeEventListener("resize", again);
+    };
   }, []);
   useEffect(() => {
     const riding = live === "gps" || live === "clock";
@@ -202,34 +206,34 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
         // 터널에서는 위치가 자주 끊긴다. 한 번이라도 잡았으면 끄지 않고 기다린다.
         if (gpsAt) {
           setLive("wait");
-          setSay("위치 신호가 끊겨 다시 찾고 있습니다. 마지막으로 잡은 자리를 보여 드립니다.");
+          setSay("위치 신호가 끊겼어요. 마지막 자리를 띄워 두고 다시 찾는 중이에요.");
           return;
         }
         setLive("off");
-        setSay(`${why} 지금은 표에 적힌 ${clock(trip.dep)}–${clock(trip.arr)} 사이가 아니라서 위치를 짐작할 수도 없습니다. 출발한 뒤 다시 눌러 주세요.`);
+        setSay(`${why} 지금은 ${clock(trip.dep)}~${clock(trip.arr)} 기차가 달리는 시간이 아니에요. 출발하고 나서 다시 눌러 주세요.`);
         return;
       }
       setLive("clock");
-      setSay(`${why} 표에 적힌 시각으로 짐작한 자리입니다.`);
+      setSay(`${why} 대신 표에 적힌 시각으로 짐작했어요.`);
       setMinute(now);
     };
     const watch = navigator.geolocation?.watchPosition(
       (p) => {
         const hit = locate(line, p.coords.latitude, p.coords.longitude);
-        if (hit.off > 1.5) return byClock(`선로에서 ${Math.round(hit.off)}km 떨어져 있습니다.`);
+        if (hit.off > 1.5) return byClock(`선로에서 ${Math.round(hit.off)}km 떨어져 있어요.`);
         gpsAt = Date.now();
         setLive("gps");
-        setSay("휴대폰 위치로 맞추고 있습니다.");
+        setSay("휴대폰 위치로 맞추는 중이에요.");
         setMinute(minuteAt(line, trip, hit.km));
       },
       () => {
-        if (!gpsAt || Date.now() - gpsAt > 25000) byClock("휴대폰 위치를 읽지 못했습니다.");
+        if (!gpsAt || Date.now() - gpsAt > 25000) byClock("휴대폰 위치를 못 읽었어요.");
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 },
     );
-    if (watch === undefined) byClock("이 브라우저는 위치를 알려 주지 않습니다.");
+    if (watch === undefined) byClock("이 브라우저에서는 위치를 알 수 없어요.");
     const tick = setInterval(() => {
-      if (gpsAt && Date.now() - gpsAt > 25000) byClock("위치 신호가 끊겼습니다.");
+      if (gpsAt && Date.now() - gpsAt > 25000) byClock("위치 신호가 끊겼어요.");
       else if (!gpsAt) setMinute((v) => (v >= trip.dep && kstMinute() <= trip.arr && kstMinute() >= trip.dep ? kstMinute() : v));
     }, 2000);
     return () => {
@@ -260,7 +264,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
     }
     setPlaying(false);
     setLive("wait");
-    setSay("위치를 찾는 중입니다.");
+    setSay("위치를 찾는 중이에요.");
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
   };
 
@@ -271,12 +275,12 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
     };
     const body = lit
       .filter((s) => s.side === side)
-      .map((s, i) => ["BEGIN:VEVENT", `UID:${date}-${i}-${trip.dep}@changbak`, `DTSTAMP:${stamp(0)}`, `DTSTART:${stamp(s.start)}`, `DTEND:${stamp(Math.max(s.end, s.start + 1))}`, `SUMMARY:${SIDE[side]}에 ${s.name}`, `DESCRIPTION:${trip.from.name}–${trip.to.name} 열차 창밖. 지형으로 계산한 시각입니다.`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT1M", `DESCRIPTION:곧 ${s.name}`, "END:VALARM", "END:VEVENT"].join("\r\n"));
+      .map((s, i) => ["BEGIN:VEVENT", `UID:${date}-${i}-${trip.dep}@changbak`, `DTSTAMP:${stamp(0)}`, `DTSTART:${stamp(s.start)}`, `DTEND:${stamp(Math.max(s.end, s.start + 1))}`, `SUMMARY:${SIDE[side]}에 ${s.name}`, `DESCRIPTION:${trip.from.name}~${trip.to.name} 열차 창밖. 지형으로 계산한 시각이에요.`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT1M", `DESCRIPTION:곧 ${s.name}`, "END:VALARM", "END:VEVENT"].join("\r\n"));
     const url = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//changbak//KO", ...body, "END:VCALENDAR"].join("\r\n")], { type: "text/calendar" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `창밖-${trip.from.name}-${trip.to.name}.ics` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setSay(`${SIDE[side]}에서 보이는 ${body.length}번을 달력 파일로 받았습니다. 1분 전에 알림이 울립니다.`);
+    setSay(`${SIDE[side]}에서 보이는 ${body.length}번을 달력 파일로 받았어요. 1분 전에 알림이 울려요.`);
   };
 
   const share = async () => {
@@ -287,10 +291,10 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
       if (navigator.share) await navigator.share({ title: "창밖", text, url });
       else {
         await navigator.clipboard.writeText(`${text} ${url}`);
-        setSay("일행에게 보낼 글과 주소를 복사했습니다.");
+        setSay("보낼 글과 주소를 복사했어요.");
       }
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setSay("복사하지 못했습니다. 주소창의 주소를 보내 주세요.");
+      if ((e as Error).name !== "AbortError") setSay("복사가 안 돼요. 주소창의 주소를 보내 주세요.");
     }
   };
 
@@ -298,7 +302,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
   const kept = isSaved(useSaved(), mine);
   const toggleKeep = () => {
     if (kept) drop(mine);
-    else if (!keep(mine)) setSay("이 브라우저에서는 기차를 담아 둘 수 없습니다. 달력에 담아 주세요.");
+    else if (!keep(mine)) setSay("이 브라우저에는 담아 둘 수 없어요. 달력에 담아 주세요.");
   };
 
   const jump = () => {
@@ -331,15 +335,15 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
     return end || (Math.abs(at(s) - at(list.at(-1)!)) > 9 && Math.abs(at(s) - at(last)) > 9) ? [...list, s] : list;
   }, []);
 
-  const headline = dark ? "해가 져서 창밖이 어둡습니다" : tunnel ? "터널 안입니다" : nowSeen.length ? `${nowSeen.map((s) => s.name).join(", ")}이 보입니다` : next ? `${duration(next.start - m)} 뒤 ${next.name}` : `${SIDE[side]}에 더 남은 산이 없습니다`;
+  const headline = dark ? "해가 져서 안 보여요" : tunnel ? "터널 안" : nowSeen.length ? `${nowSeen.map((s) => s.name).join(", ")}이 보여요` : next ? `${duration(next.start - m)} 뒤 ${next.name}` : `${SIDE[side]}에는 이제 산이 없어요`;
 
-  const said = !week ? "추천 목록을 받으면 앉을 쪽을 알려 드립니다" : !all.length ? "여기서는 AI가 추천한 산이 보이지 않습니다" : !lit.length ? "해가 진 뒤라 두 창 모두 어둡습니다" : nL + nR === 0 ? "산은 있지만 건물에 가릴 수 있습니다" : nL === nR ? "어느 쪽에 앉아도 좋습니다" : `${better === "L" ? "왼쪽" : "오른쪽"} 창가에 앉으세요`;
+  const said = !week ? "추천 목록을 기다리는 중이에요" : !all.length ? "이 구간에는 보이는 산이 없어요" : !lit.length ? "해가 져서 어느 쪽도 안 보여요" : nL + nR === 0 ? "산은 있는데 건물에 가릴 수 있어요" : nL === nR ? "어느 쪽이든 괜찮아요" : `${better === "L" ? "왼쪽" : "오른쪽"} 창가에 앉으세요`;
   return (
     <>
       <div className="car">
         <div className="intro">
           <h1>{named ? `${trip.from.name}에서 ${trip.to.name}까지, 어느 쪽 창에 앉을까` : "이 기차, 어느 쪽 창에 앉을까"}</h1>
-          <p>AI가 추천한 산이 보이는 창과 시각을 알려 드립니다.</p>
+          <p>AI가 추천한 산이 보이는 쪽과 시각을 알려 드려요.</p>
         </div>
         {children}
         <figure className="window">
@@ -351,7 +355,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
             </div>
             {skyFail && (
               <div className="overlay">
-                <p>능선 자료를 받지 못했습니다. 아래 노선도는 그대로 쓸 수 있습니다.</p>
+                <p>능선 그림을 못 받았어요. 아래 노선도는 그대로 쓸 수 있어요.</p>
                 <button onClick={loadSky}>다시 받기</button>
               </div>
             )}
@@ -441,15 +445,15 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
               </div>
               <div className="stub">
                 <button type="button" onClick={toggleKeep} aria-pressed={kept}>{kept ? "담아 둠" : "이 기차 담아 두기"}</button>
-                <span>{kept ? "맨 위에 있습니다. 다시 누르면 지웁니다." : "다시 열면 맨 위에 나옵니다."}</span>
+                <span>{kept ? "다시 누르면 지워요." : "다음에 열면 맨 위에 있어요."}</span>
               </div>
             </form>
-            {!arrTyped && <p className="hint">도착 시각은 어림값입니다. 표에 적힌 시각으로 바꾸면 더 잘 맞습니다.</p>}
+            {!arrTyped && <p className="hint">도착 시각은 대강 넣어 둔 거예요. 표를 보고 고쳐 주세요.</p>}
           </div>
 
           <div className="aboard">
-            <h2>기차에 탔다면</h2>
-            <p role="status">{say || "눌러 두면 휴대폰 위치로 맞춰 가다가, 산이 보이기 1분 전에 소리와 진동으로 알려 드립니다."}</p>
+            <h2>타고 있을 때</h2>
+            <p role="status">{say || "휴대폰 위치를 따라가다가 산이 나오기 1분 전에 소리와 진동으로 알려 드려요."}</p>
             <button className="main" aria-pressed={liveOn} onClick={ride}>{liveOn ? "그만 알리기" : "지금 타고 있어요"}</button>
           </div>
         </div>
@@ -458,16 +462,16 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
       <section className="verdict" aria-label="보이는 산과 시각">
         {week && all.length === 0 && (
           <div className="empty in" role="status">
-            <h2>{trip.from.name}–{trip.to.name}에서는 보이는 산이 0곳입니다</h2>
-            <p>AI가 추천한 산을 모두 맞춰 봤지만, 이 구간의 선로에서 정상까지 트인 곳이 없었습니다. 창에는 지나가는 다른 봉우리 이름이 그대로 나옵니다.</p>
-            <a className="go" href={`/line/${line.slug}`}>{line.stations[0].name}–{line.stations[line.stations.length - 1].name} 전체로 보기</a>
+            <h2>{trip.from.name}~{trip.to.name}에서는 보이는 산이 0곳이에요</h2>
+            <p>추천 목록에 있는 산은 여기서 다 가려요. 지나가는 다른 봉우리 이름은 창에 나와요.</p>
+            <a className="go" href={`/line/${line.slug}`}>{line.stations[0].name}~{line.stations[line.stations.length - 1].name} 전체로 보기</a>
           </div>
         )}
         {all.length > 0 && (
           <>
             <div className="in">
-              <h2>기차를 따라 내려가 보세요</h2>
-              <p>선로 왼쪽과 오른쪽에 산이 보이는 차례대로 놓았습니다. 산을 누르면 창에 나옵니다.</p>
+              <h2>{trip.from.name}에서 {trip.to.name}까지 보이는 산</h2>
+              <p>창에서 크게 보이는 산일수록 크게 그렸어요. 누르면 위쪽 창에 나와요.</p>
             </div>
             <div className="map">
               <p className="ends" aria-hidden="true"><b>왼쪽 창</b><b>오른쪽 창</b></p>
@@ -482,7 +486,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
             </div>
           </>
         )}
-        {week && <p className="src in">산의 윤곽은 가장 잘 드러나는 자리의 실제 지형입니다. 맑은 날 지형만 놓고 계산했고, 높이는 늘려 그렸으며, 창 아래쪽의 들과 집은 꾸민 그림입니다. 출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week} 측정. AI 답변에 나온 순위이며 산의 좋고 나쁨이 아닙니다.</p>}
+        {week && <p className="src in">능선은 실제 지형이고 높이만 늘려 그렸어요. 창 아래쪽의 논과 집은 그냥 그림이에요. 맑은 날을 기준으로 계산해서 날씨와 건물은 빠져 있어요. 산 목록과 순위 출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}.</p>}
       </section>
     </>
   );

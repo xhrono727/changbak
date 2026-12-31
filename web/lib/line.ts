@@ -86,6 +86,24 @@ export function sights(peaks: Peak[], line: Line, t: Trip): Sight[] {
   return out.sort((x, y) => x.start - y.start);
 }
 
+/** 한쪽 창에서 산이 하나라도 보이는 시간(분). 겹치는 구간은 한 번만 세고, 건물이 많은 도심은 뺀다. */
+export function seenMinutes(peaks: Peak[], line: Line, t: Trip, side: Side): number {
+  const lo = Math.min(t.from.km, t.to.km);
+  const hi = Math.max(t.from.km, t.to.km);
+  const cuts = peaks
+    .flatMap((p) => p[4])
+    .filter((s) => seenSide(t, s[2]) === side)
+    .map(([a, b]) => [Math.max(a, lo), Math.min(b, hi)])
+    .filter(([a, b]) => b - a >= 0.5 && !line.urban.some(([x, y]) => (a + b) / 2 >= x && (a + b) / 2 <= y))
+    .sort((x, y) => x[0] - y[0]);
+  let [sum, end] = [0, -Infinity];
+  for (const [a, b] of cuts) {
+    if (b > end) sum += Math.abs(minuteAt(line, t, b) - minuteAt(line, t, Math.max(a, end)));
+    end = Math.max(end, b);
+  }
+  return sum;
+}
+
 export const tunnelAt = (line: Line, km: number) => line.tunnels.find(([a, b]) => km >= a && km <= b);
 
 export function clock(minute: number): string {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { clock, kmAt, locate, minuteAt, parseClock, sights, type Line, type Trip } from "../lib/line.ts";
+import { clock, kmAt, locate, minuteAt, parseClock, seenMinutes, sights, type Line, type Trip } from "../lib/line.ts";
 import { findPlace } from "../lib/match.ts";
 
 const line: Line = JSON.parse(readFileSync(new URL("../public/lines/yongsan-mokpo.json", import.meta.url), "utf8"));
@@ -24,6 +24,14 @@ test("상행은 하행과 창 방향이 반대다", () => {
   const side = (t: Trip) => sights(line.peaks, line, t).find((s) => s.name === "무등산(천왕봉)")!.side;
   assert.equal(side(down), "L");
   assert.equal(side(up), "R");
+});
+
+test("산이 보이는 시간은 겹치는 구간을 한 번만 세고, 상행은 반대쪽과 같다", () => {
+  const one = line.peaks.find((p) => p[0] === "무등산(천왕봉)")!;
+  const a = seenMinutes([one], line, down, "L");
+  assert.ok(a > 0 && a < down.arr - down.dep);
+  assert.equal(seenMinutes([one, one], line, down, "L"), a);
+  assert.ok(Math.abs(seenMinutes([one], line, up, "R") - a) < 0.01);
 });
 
 test("구간 밖의 산은 나오지 않는다", () => {

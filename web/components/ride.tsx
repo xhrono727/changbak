@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  clock, direction, duration, kmAt, locate, minuteAt, parseClock, sights, tunnelAt, typicalMinutes,
+  clock, direction, duration, kmAt, locate, minuteAt, parseClock, seenMinutes, sights, tunnelAt, typicalMinutes,
   type Line, type Peak, type Side, type Sight, type Trip,
 } from "../lib/line";
 import { drop, isSaved, keep, useSaved, type SavedTrip } from "./saved";
@@ -11,6 +11,7 @@ import type { Shape } from "../lib/shape";
 import Route from "./route";
 import { draw } from "./scene";
 import Board from "./board";
+import Empty from "./empty";
 import Tabs from "./tabs";
 
 export type PickInfo = { url: string; rank: number; categoryName: string };
@@ -32,6 +33,7 @@ type Props = {
   start: { from: string; to: string; dep: string; arr: string; date: string; side: Side | null };
 };
 
+const hours = (min: number) => (min < 60 ? `${min}분` : `${Math.floor(min / 60)}시간${min % 60 ? ` ${min % 60}분` : ""}`);
 const SIDE = { L: "왼쪽 창", R: "오른쪽 창" } as const;
 // 달려 보기에서 1초에 지나가는 분. 산이 보이면 실제의 세 배, 아니면 아홉 배로 달린다.
 const SLOW = 0.05;
@@ -86,6 +88,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
   const total = (side: Side) => new Set(lit.filter((s) => s.side === side && !s.urban).map((s) => s.name)).size;
   const [nL, nR] = [total("L"), total("R")];
   const better: Side = nR > nL ? "R" : "L";
+  const gaze = useMemo(() => (["L", "R"] as Side[]).map((s) => seenMinutes(picks, line, trip, s)), [picks, line, trip]);
   const hero = (side: Side) => lit.filter((s) => s.side === side).sort((a, b) => +a.urban - +b.urban || b.rise - a.rise)[0];
 
   // 답 옆에 이름을 적을 산: 앉을 쪽에서 가장 크게 보이는 셋
@@ -374,7 +377,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
                 <button onClick={loadSky}>다시 받기</button>
               </div>
             )}
-            {!sky && !skyFail && <p className="overlay">능선을 그리는 중</p>}
+            {!sky && !skyFail && <div className="overlay"><p>능선을 그리는 중</p></div>}
             <div className="glass">
               <div className="sides" role="group" aria-label="창 방향">
                 {(["L", "R"] as Side[]).map((s) => (
@@ -408,8 +411,9 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
             </ol>
           </div>
           <figcaption>
-            <button onClick={jump} disabled={!all.some((s) => s.side === side)}>다음 산으로</button>
-            <strong>{headline}</strong>
+            {week && all.length === 0 && <Empty line={line} trip={trip} />}
+            {all.length > 0 && <button onClick={jump} disabled={!all.some((s) => s.side === side)}>다음 산으로</button>}
+            {(all.length > 0 || !week) && <strong>{headline}</strong>}
             <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}{now && !tunnel && !dark && !best.some((s) => s.name === nowSeen[0].name) && <>, <a href={now.url} target="_blank" rel="noreferrer" title={`GenRank.com ${now.categoryName} ${now.rank}위`}>{now.rank}위</a></>}</span>
             {say && <p className="live" aria-hidden="true">{say}</p>}
             {week && best.length > 0 && (
@@ -475,17 +479,12 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
       ) }, { id: "mountains", label: "보이는 산", node: (
       <section className="verdict">
         {!week && <p className="in wait">추천 목록을 받으면 산과 시각이 여기에 나옵니다.</p>}
-        {week && all.length === 0 && (
-          <div className="empty in" role="status">
-            <h2>{trip.from.name}~{trip.to.name}에서는 보이는 산이 0곳입니다</h2>
-            <p>추천 목록에 있는 산은 여기서 다 가립니다. 지나가는 다른 봉우리 이름은 창에 나옵니다.</p>
-            <a className="go" href={`/line/${line.slug}`}>{line.stations[0].name}~{line.stations[line.stations.length - 1].name} 전체로 보기</a>
-          </div>
-        )}
+        {week && all.length === 0 && <p className="in wait">{trip.from.name}~{trip.to.name}에서는 보이는 산이 0곳이라 노선도에 놓을 산이 없습니다.</p>}
         {all.length > 0 && (
           <>
             <div className="in">
               <h2>{trip.from.name}에서 {trip.to.name}까지 보이는 산</h2>
+              {lit.length === all.length && gaze[0] + gaze[1] > 0 && <p className="gaze">{hours(trip.arr - trip.dep)} 가운데 산이 보이는 시간은 왼쪽 창 {duration(gaze[0])}, 오른쪽 창 {duration(gaze[1])}입니다.</p>}
               <p>창에서 크게 보이는 산일수록 크게 그렸습니다. 산을 누르면 위쪽 창에서 볼 수 있어요.</p>
             </div>
             <div className="map">

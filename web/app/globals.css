@@ -234,6 +234,13 @@ header nav a:hover {
   color: #fff;
   font-weight: 600;
 }
+.overlay p {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 5px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+}
 .overlay button {
   margin-top: 10px;
   color: var(--ink);
@@ -573,8 +580,15 @@ main:has(.tabbar [data-tab="ticket"][aria-selected="true"], .tabbar [data-tab="s
   margin-top: 6px;
   max-width: 38em;
 }
+.window .empty {
+  flex-basis: 100%;
+  padding-bottom: 12px;
+}
 .empty p {
-  margin-bottom: 16px;
+  margin: 4px 0 12px;
+}
+.gaze {
+  font-weight: 700;
 }
 .map {
   background: var(--land);

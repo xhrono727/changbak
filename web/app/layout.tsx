@@ -6,6 +6,8 @@ import Link from "next/link";
 // 꾸밈 규칙은 첫 HTML의 <style>에 넣는다. 열차 안처럼 통신이 느려도 꾸밈 파일을 기다리지 않고 바로 그린다.
 const css = ["globals.css", "phone.css"].map((f) => readFileSync(join(process.cwd(), "app", f), "utf8")).join("\n");
 
+// 첫 화면의 제목과 설명. 다른 주소는 app 아래 각 page.tsx의 generateMetadata가 산, 구간, 질문에 맞춰 따로 만들고,
+// 공유 그림(og:image)은 같은 폴더의 opengraph-image.tsx가 그린다.
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")),
   title: { default: "창밖: 이 기차, 어느 쪽 창에 앉을까", template: "%s | 창밖" },

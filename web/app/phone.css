@@ -132,6 +132,17 @@
   .ticket input::-webkit-calendar-picker-indicator {
     display: none;
   }
+  /* 능선을 받는 동안의 말이 답 글씨와 겹치지 않게 */
+  .overlay {
+    top: 56%;
+    inset-inline: 24px;
+  }
+  .overlay:has(button) {
+    top: 42%;
+  }
+  .pane:has(.overlay button) .answer p {
+    display: none;
+  }
   .rail li:not([data-end]) {
     display: none;
   }

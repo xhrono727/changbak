@@ -6,11 +6,79 @@
 
 ## 화면
 
-| 첫 화면 | 노선도 | 안 보이는 산 | 산 목록 |
-| --- | --- | --- | --- |
-| ![첫 화면. 열차 창 안에 앉을 쪽과 창밖 풍경이 나온다](docs/screens/phone-home.png) | ![선로 양쪽에 산의 윤곽과 시각을 놓은 노선도](docs/screens/phone-list.png) | ![덕유산을 가리는 지형 단면](docs/screens/phone-hidden.png) | ![산마다 창에서 보이는 윤곽을 붙인 목록](docs/screens/phone-mountains.png) |
+| 첫 화면 | 노선도 | 안 보이는 산 | 산 목록 | 보이는 산이 없을 때 |
+| --- | --- | --- | --- | --- |
+| ![첫 화면. 열차 창 안에 앉을 쪽과 창밖 풍경이 나온다](docs/screens/phone-home.png) | ![선로 양쪽에 산의 윤곽과 시각을 놓은 노선도](docs/screens/phone-list.png) | ![덕유산을 가리는 지형 단면](docs/screens/phone-hidden.png) | ![산마다 창에서 보이는 윤곽을 붙인 목록](docs/screens/phone-mountains.png) | ![보이는 산이 0곳이라는 안내와 전체 노선 보기 버튼](docs/screens/phone-empty.png) |
 
-[넓은 화면](docs/screens/desktop.png), [질문 페이지](docs/screens/phone-question.png)
+맨 오른쪽은 목록을 비우고 찍은 화면입니다. 12월 27일 주에는 모든 구간에서 산이 한 곳 이상 보입니다. [넓은 화면](docs/screens/desktop.png), [질문 페이지](docs/screens/phone-question.png)
+
+## 데이터에서 찾은 것
+
+2026년 12월 27일 주의 GenRank.com 순위와 선로 100m마다의 지형 계산을 합쳐 나온 결과입니다. 화면의 숫자는 주가 바뀌거나 기차표를 고치면 다시 셉니다.
+
+- 용산에서 목포까지 2시간 14분을 달리는 동안 AI가 추천한 산이 보이는 시간은 왼쪽 창 22분, 오른쪽 창 1분 4초입니다. 돌아올 때는 반대입니다.
+- AI가 추천한 산 47곳 가운데 두 노선에서 보이는 산은 21곳입니다. 1,200m가 넘는 12곳은 하나도 안 보이고, 700m가 안 되는 산은 18곳 중 12곳이 보입니다.
+- AI가 1위로 꼽은 설악산은 두 노선 모두에서 40km 넘게 떨어져 있습니다.
+
+보이는 시간을 세는 코드는 [`web/lib/line.ts`](web/lib/line.ts)의 `seenMinutes`이고, 건물이 많은 도심 구간은 뺐습니다.
+
+## 실행
+
+Node.js 22 이상이 필요합니다.
+
+```sh
+cd web
+npm install
+cp .env.example .env.local   # GENRANK_API_KEY에 https://www.genrank.com/api-key 에서 받은 키를 넣습니다
+npm run dev                  # http://localhost:3000
+npm test
+```
+
+키가 없어도 화면은 열립니다. 추천한 산 대신 지도에 있는 봉우리 이름만 나오고, 그 까닭을 화면에 적습니다.
+
+## 쓴 GenRank.com API
+
+서버에서만 부르고, 키는 환경 변수로만 읽습니다(`web/lib/genrank.ts`).
+
+| 경로 | 쓰는 곳 | 저장 |
+| --- | --- | --- |
+| `GET /api/v2/runs` | 끝난 측정 주 확인 | 6시간 |
+| `GET /api/v2/categories/places-travel-mountains/rankings` | AI가 추천한 산 | 주가 바뀔 때까지 (최대 30일) |
+| `GET /api/v2/categories/places-travel-parks/rankings` | 국립공원으로 추천한 산 | 같음 |
+| `GET /api/v2/categories/places-travel-mountains/questions` | 산 순위를 만든 질문 | 6시간 |
+| `GET /api/v2/questions/results` | 질문마다 AI가 답한 산. 이름과 답한 AI의 수만 남기고, 답변 글은 저장하지 않고 원문으로 연결합니다 | 주가 바뀔 때까지 (최대 30일) |
+
+순위는 AI 답변을 기준으로 매긴 것이라 산의 품질과는 다릅니다. 저장소에는 GenRank.com 응답을 넣지 않습니다.
+
+## 안 될 때 화면에 나오는 말
+
+| 때 | 화면에 나오는 말 | 코드 |
+| --- | --- | --- |
+| 보이는 산이 없음 | "○○~○○에서는 보이는 산이 0곳입니다"와 전체 노선 보기 버튼. 구간은 매주 순위에 따라 달라집니다 | `web/components/empty.tsx` |
+| 응답이 2.5초 넘게 늦음 | "GenRank.com 응답이 늦어서 추천 목록을 기다리는 중입니다. 받는 대로 산 이름이 나옵니다." 4초마다 세 번 다시 받고, 그래도 늦으면 "다시 받기" 버튼 | 문구 `web/lib/genrank.ts`, 화면 `web/components/notice.tsx` |
+| GenRank.com이 답하지 않음 | "GenRank.com이 지금 응답하지 않습니다. 잠시 뒤에 새로 고침 해 주세요." | 같음 |
+| 읽을 수 있는 횟수를 다 씀 | "GenRank.com에서 하루에 읽을 수 있는 횟수를 다 썼습니다. 내일 다시 와 주세요." | 같음 |
+| 키가 없거나 틀림 | "GenRank.com 접속 키가 없거나 틀려서 추천 목록을 읽지 못했습니다." | 같음 |
+
+추천 목록을 받지 못한 동안에도 창에는 지도에 있는 봉우리 이름이 나옵니다.
+
+## 따로 열리는 주소
+
+주소마다 제목(title), 설명(meta description), 공유 그림(og:image)이 다릅니다. 제목과 설명은 각 `page.tsx`의 `generateMetadata`가, 그림은 같은 폴더의 `opengraph-image.tsx`가 만듭니다.
+
+| 주소 | 제목 | 공유 그림에 적는 말 |
+| --- | --- | --- |
+| `/` | 창밖: 이 기차, 어느 쪽 창에 앉을까 | AI가 추천한 산이 보이는 쪽과 시각 |
+| `/line/seoul-busan` | 서울~부산 기차, 어느 쪽 창에 앉을까 | 창밖으로 ○○산이 보이는 자리(가장 크게 보이는 산) |
+| `/line/yongsan-mokpo/yongsan/gwangju-songjeong`처럼 구간마다 | 용산에서 광주송정까지, 어느 쪽 창에 앉을까 | 그 구간에서 앉을 쪽과 보이는 산의 수 |
+| `/mountain` | AI가 추천한 산, 기차에서 보일까 | 보이는 산과 앞산에 가리는 산을 나눴습니다 |
+| `/mountain/내장산`처럼 산마다 | 내장산, 기차에서 보일까 | 목포 가는 길 왼쪽 창 |
+| `/question/mountain-trails-beginners-ko`처럼 질문마다 | 초보자에게 가장 좋은 등산 코스는? AI가 답한 산, 기차에서 보일까 | AI가 답한 산 7곳 중 4곳이 창밖으로 보입니다 |
+| `/how` | 계산한 방법 | 선로 100m마다 산 정상까지 직선을 긋습니다 |
+
+산 옆에는 순위와 측정 주를 적고 GenRank.com 원문으로 연결합니다. 전체 주소는 [sitemap.xml](https://changbak.vercel.app/sitemap.xml)에 있습니다.
+
+## 화면 구성
 
 맨 위에는 열차 창을 두고 답을 창밖 하늘에 적었습니다. 표를 고치지 않아도 기본 기차의 답이 먼저 나옵니다. 창턱 아래는 탭으로 나눠, 필요한 것만 골라 봅니다([`web/components/tabs.tsx`](web/components/tabs.tsx)).
 
@@ -79,59 +147,6 @@
 ## 다시 열 때
 
 "이 기차 담아 두기"를 누르면 역, 날짜, 시각, 앉을 쪽을 브라우저의 `localStorage`에 적습니다([`web/components/saved.tsx`](web/components/saved.tsx)). 창을 닫았다가 어느 노선을 열어도 맨 위에 "담아 둔 기차"가 남은 날짜와 함께 나오고, 누르면 그 기차로 돌아갑니다. 여섯 편까지 담고, 로그인은 없습니다.
-
-## 안 될 때 화면에 나오는 말
-
-| 때 | 화면에 나오는 말 | 코드 |
-| --- | --- | --- |
-| 보이는 산이 없음 | "○○~○○에서는 보이는 산이 0곳입니다"와 전체 노선 보기 버튼. 구간은 매주 순위에 따라 달라집니다 | `web/components/ride.tsx` |
-| 응답이 2.5초 넘게 늦음 | "GenRank.com 응답이 늦어서 추천 목록을 기다리는 중입니다. 받는 대로 산 이름이 나옵니다." 4초마다 세 번 다시 받고, 그래도 늦으면 "다시 받기" 버튼 | 문구 `web/lib/genrank.ts`, 화면 `web/components/notice.tsx` |
-| GenRank.com이 답하지 않음 | "GenRank.com이 지금 응답하지 않습니다. 잠시 뒤에 새로 고침 해 주세요." | 같음 |
-| 읽을 수 있는 횟수를 다 씀 | "GenRank.com에서 하루에 읽을 수 있는 횟수를 다 썼습니다. 내일 다시 와 주세요." | 같음 |
-| 키가 없거나 틀림 | "GenRank.com 접속 키가 없거나 틀려서 추천 목록을 읽지 못했습니다." | 같음 |
-
-추천 목록을 받지 못한 동안에도 창에는 지도에 있는 봉우리 이름이 나옵니다.
-
-## 따로 열리는 주소
-
-| 주소 | 내용 |
-| --- | --- |
-| `/line/yongsan-mokpo`, `/line/seoul-busan` | 노선마다 앉을 쪽과 시각 |
-| `/line/yongsan-mokpo/yongsan/gwangju-songjeong`처럼 출발역과 도착역마다 하나 | "용산에서 광주송정까지, 어느 쪽 창에 앉을까"에 바로 답함 |
-| `/mountain` | GenRank.com 산 카테고리의 산 가운데 보이는 산과 안 보이는 산 |
-| `/question/mountain-trails-beginners-ko`처럼 질문마다 하나 | "초보자에게 가장 좋은 등산 코스는?"처럼 AI에게 물은 질문, 답에 나온 산 가운데 기차에서 보이는 산, AI 답변 원문 링크 |
-| `/mountain/덕유산`처럼 산마다 하나 | 그 산이 보이는 구간, 또는 가리는 지형의 단면 |
-| `/how` | 계산한 방법 |
-
-주소마다 제목, 설명, 공유 그림(og:image)을 따로 만듭니다. 산 옆에는 순위와 측정 주를 적고 GenRank.com 원문으로 연결합니다.
-
-## 실행
-
-Node.js 22 이상이 필요합니다.
-
-```sh
-cd web
-npm install
-cp .env.example .env.local   # GENRANK_API_KEY에 https://www.genrank.com/api-key 에서 받은 키를 넣습니다
-npm run dev                  # http://localhost:3000
-npm test
-```
-
-키가 없어도 화면은 열립니다. 추천한 산 대신 지도에 있는 봉우리 이름만 나오고, 그 까닭을 화면에 적습니다.
-
-## 쓴 GenRank.com API
-
-서버에서만 부르고, 키는 환경 변수로만 읽습니다(`web/lib/genrank.ts`).
-
-| 경로 | 쓰는 곳 | 저장 |
-| --- | --- | --- |
-| `GET /api/v2/runs` | 끝난 측정 주 확인 | 6시간 |
-| `GET /api/v2/categories/places-travel-mountains/rankings` | AI가 추천한 산 | 주가 바뀔 때까지 (최대 30일) |
-| `GET /api/v2/categories/places-travel-parks/rankings` | 국립공원으로 추천한 산 | 같음 |
-| `GET /api/v2/categories/places-travel-mountains/questions` | 산 순위를 만든 질문 | 6시간 |
-| `GET /api/v2/questions/results` | 질문마다 AI가 답한 산. 이름과 답한 AI의 수만 남기고, 답변 글은 저장하지 않고 원문으로 연결합니다 | 주가 바뀔 때까지 (최대 30일) |
-
-순위는 AI 답변을 기준으로 매긴 것이라 산의 품질과는 다릅니다. 저장소에는 GenRank.com 응답을 넣지 않습니다.
 
 ## 보이는지 계산한 방법
 

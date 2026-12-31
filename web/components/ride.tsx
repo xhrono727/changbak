@@ -102,6 +102,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
   const [playing, setPlaying] = useState(false);
   const [live, setLive] = useState<"off" | "wait" | "gps" | "clock">("off");
   const [say, setSay] = useState("");
+  const [sent, setSent] = useState(""); // 달력, 보내기 버튼 바로 아래에 띄우는 말
   const [sky, setSky] = useState<Uint8Array | null>(null);
   const [skyFail, setSkyFail] = useState(false);
 
@@ -265,6 +266,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
     setPlaying(false);
     setLive("wait");
     setSay("위치를 찾는 중이에요.");
+    canvas.current?.scrollIntoView({ block: "center", behavior: "smooth" });
     if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
   };
 
@@ -280,7 +282,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
     const a = Object.assign(document.createElement("a"), { href: url, download: `창밖-${trip.from.name}-${trip.to.name}.ics` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setSay(`${SIDE[side]}에서 보이는 ${body.length}번을 달력 파일로 받았습니다. 1분 전에 알림이 울립니다.`);
+    setSent(`${SIDE[side]}에서 보이는 ${body.length}번을 달력 파일로 받았습니다. 1분 전에 알림이 울립니다.`);
   };
 
   const share = async () => {
@@ -291,10 +293,10 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
       if (navigator.share) await navigator.share({ title: "창밖", text, url });
       else {
         await navigator.clipboard.writeText(`${text} ${url}`);
-        setSay("보낼 글과 주소를 복사했습니다.");
+        setSent("보낼 글과 주소를 복사했습니다.");
       }
     } catch (e) {
-      if ((e as Error).name !== "AbortError") setSay("복사하지 못했습니다. 주소창의 주소를 보내 주세요.");
+      if ((e as Error).name !== "AbortError") setSent("복사하지 못했습니다. 주소창의 주소를 보내 주세요.");
     }
   };
 
@@ -305,16 +307,22 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
     else if (!keep(mine)) setSay("이 브라우저에는 담아 둘 수 없습니다. 달력에 담아 주세요.");
   };
 
+  // 창을 직접 움직이면 위치 따라가기를 끝낸다
+  const letGo = () => {
+    if (liveOn) setSay("");
+    setLive("off");
+  };
+
   const jump = () => {
     const list = all.filter((s) => s.side === side);
     const s = list.find((x) => x.start > m + 0.2) ?? list[0];
-    setLive("off");
+    letGo();
     setMinute(Math.max(trip.dep, s.start - 0.1));
     setPlaying(true);
   };
 
   const go = (s: Sight) => {
-    setLive("off");
+    letGo();
     setPlaying(false);
     setSide(s.side);
     setMinute((s.start + s.end) / 2);
@@ -337,6 +345,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
 
   const headline = dark ? "해가 져서 안 보입니다" : tunnel ? "터널 안" : nowSeen.length ? `${nowSeen.map((s) => s.name).join(", ")}이 보여요` : next ? `${duration(next.start - m)} 뒤 ${next.name}` : `${SIDE[side]}에는 이제 산이 없습니다`;
 
+  const now = nowSeen[0] && info[nowSeen[0].name];
   const said = !week ? "추천 목록을 기다리는 중입니다" : !all.length ? "이 구간에는 보이는 산이 없습니다" : !lit.length ? "해가 져서 어느 쪽도 안 보입니다" : nL + nR === 0 ? "산은 있는데 건물에 가릴 수 있습니다" : nL === nR ? "어느 쪽이든 괜찮아요" : `${better === "L" ? "왼쪽" : "오른쪽"} 창가에 앉으세요`;
   return (
     <>
@@ -366,7 +375,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
                   <button key={s} aria-pressed={side === s} onClick={() => setSide(s)}>{SIDE[s]}</button>
                 ))}
               </div>
-              <button className="run" onClick={() => { setLive("off"); setPlaying(!playing); }}>{playing ? "멈추기" : "달려 보기"}</button>
+              <button className="run" onClick={liveOn ? ride : () => setPlaying(!playing)}>{liveOn ? "그만 알리기" : playing ? "멈추기" : "달려 보기"}</button>
             </div>
           </div>
           <div className="rail">
@@ -384,7 +393,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
             </svg>
             <i className="head" style={{ left: `${pct(m)}%` }} />
             <input type="range" min={trip.dep} max={trip.arr} step={0.05} value={m} aria-label="여정 가운데 지점" aria-valuetext={`${clock(m)}, ${headline}`}
-              onChange={(e) => { setLive("off"); setPlaying(false); setMinute(+e.target.value); }} />
+              onChange={(e) => { letGo(); setPlaying(false); setMinute(+e.target.value); }} />
             <ol>
               {names.map((s) => {
                 const p = pct(minuteAt(line, trip, s.km));
@@ -395,7 +404,8 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
           <figcaption>
             <button onClick={jump} disabled={!all.some((s) => s.side === side)}>다음 산으로</button>
             <strong>{headline}</strong>
-            <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}</span>
+            <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}{now && !tunnel && !dark && <>, <a href={now.url} target="_blank" rel="noreferrer" title={`GenRank.com ${now.categoryName} ${now.rank}위`}>{now.rank}위</a></>}</span>
+            {say && <p className="live" aria-hidden="true">{say}</p>}
             {week && best.length > 0 && (
               <p className="best">
                 크게 보이는 산{" "}
@@ -483,6 +493,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
                 <button onClick={share}>일행에게 보내기</button>
                 <a href="https://www.letskorail.com" target="_blank" rel="noreferrer">코레일에서 좌석 고르기</a>
               </div>
+              <p className="sent" role="status">{sent}</p>
             </div>
           </>
         )}

@@ -329,6 +329,14 @@ header nav a:hover {
   font-size: 13px;
   color: var(--soft);
 }
+.live {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+.sent {
+  min-height: 25px;
+  font-weight: 700;
+}
 .saved {
   padding-bottom: 12px;
 }

@@ -139,5 +139,5 @@ export const categoryUrl = (key: string) => `https://www.genrank.com/ko-kr/c/${k
 /** 2026-12-20 → 2026년 12월 20일 주 */
 export function weekLabel(week: string): string {
   const [y, m, d] = week.split("-").map(Number);
-  return `${y}년 ${m}월 ${d}일 주`;
+  return `${y}년 ${m}월 ${d}일 주`.replaceAll(" ", "\u00a0");
 }

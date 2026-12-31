@@ -500,7 +500,13 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
             </div>
           </>
         )}
-        {week && <p className="src in">능선은 실제 지형이고 높이만 늘려 그렸습니다. 창 아래쪽의 논과 집은 그냥 그림입니다. 맑은 날을 기준으로 계산해서 날씨와 건물은 빠져 있습니다. 산 목록과 순위 출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}.</p>}
+        {week && (
+          <div className="src in">
+            <p>능선은 실제 지형이고 높이만 늘려 그렸습니다. 창 아래쪽의 논과 집은 그냥 그림입니다.</p>
+            <p>맑은 날을 기준으로 계산해서 날씨와 건물은 빠져 있습니다.</p>
+            <p>산 목록과 순위 출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}.</p>
+          </div>
+        )}
       </section>
       ) }, ...(week ? [
         { id: "seats", label: "역별 자리", node: <Board line={line} picks={picks} from={trip.from} to={trip.to} /> },

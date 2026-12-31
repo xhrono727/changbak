@@ -44,7 +44,7 @@ export default async function LinePage({ slug, q, named = false }: { slug: LineS
                 <span key={m.name}><Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link> {m.on[slug]!.nearest_km}km <Rank m={m} /></span>
               ))}
             </p>
-            <p>AI가 추천했고 선로에서 40km 안에 있는데, 앞산에 가리거나 너무 잠깐 스칩니다. 이름을 누르면 어디서 막히는지 볼 수 있어요.</p>
+            <p>선로에서 40km 안에 있지만 앞산에 가리거나 너무 잠깐 스칩니다. 이름을 누르면 어디서 막히는지 볼 수 있어요.</p>
             <p className="src">순위 출처: GenRank.com, {weekLabel(res.week)}</p>
           </div>
         </section>

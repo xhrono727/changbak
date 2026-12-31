@@ -14,7 +14,7 @@ export default async function TopThree({ mountains, week }: { mountains: Mountai
     const near = LINES.filter((l) => m.on[l]).sort((a, b) => m.on[a]!.nearest_km - m.on[b]!.nearest_km)[0];
     if (!near) return "두 노선 다 40km 넘게 떨어져 있습니다.";
     const p = m.on[near]!;
-    return `${names[near]} 기차가 ${p.nearest_km}km 옆을 지나지만, ${p.blocked ? `${p.blocked.by_km}km 앞에 있는 높이 ${p.blocked.by_m}m 땅에 가립니다.` : "너무 잠깐 스칩니다."}`;
+    return `${names[near]} 기차가 ${p.nearest_km}km 옆을 지나${p.blocked ? `갑니다. ${p.blocked.by_km}km 앞에 있는 높이 ${p.blocked.by_m}m 땅에 가려서 안 보입니다.` : "지만 너무 잠깐 스칩니다."}`;
   };
   const h = byHeight(mountains);
   const seen = top.filter(isVisible).map((m) => m.name);
@@ -31,9 +31,10 @@ export default async function TopThree({ mountains, week }: { mountains: Mountai
           ))}
         </ol>
         {h && h.higher.length > 1 && (
-          <p className="heights">
-            높은 산이라고 잘 보이지는 않습니다. 기차에서 보이는 산 중에는 {h.tallest.name}({h.tallest.place.elev.toLocaleString("ko")}m)이 가장 높고, 그보다 높은 {h.higher.slice(0, 2).map((m) => m.name).join(", ")} 등 {h.higher.length}곳은 하나도 안 보입니다. 700m가 안 되는 산은 {h.low}곳 중 {h.lowSeen}곳이 보입니다.
-          </p>
+          <>
+            <p className="heights">높은 산이라고 잘 보이지는 않습니다. 기차에서 보이는 산 중에 가장 높은 건 {h.tallest.name}({h.tallest.place.elev.toLocaleString("ko")}m)입니다.</p>
+            <p className="heights">그보다 높은 {h.higher.slice(0, 2).map((m) => m.name).join(", ")} 등 {h.higher.length}곳은 하나도 안 보입니다. 700m가 안 되는 산은 {h.low}곳 중 {h.lowSeen}곳이 보입니다.</p>
+          </>
         )}
         <p className="src">순위 출처: <a href={categoryUrl("places-travel-mountains")}>GenRank.com 산 및 등산로</a>, {weekLabel(week)}</p>
       </div>

@@ -139,7 +139,7 @@ export function draw(
   const used: [number, number][] = [];
   const night = c.dim > 0.55;
   const label = (p: (typeof picks)[number], picked: boolean) => {
-    const size = picked ? (w < 620 ? 23 : 30) : 13;
+    const size = picked ? (w < 620 ? 23 : 30) : 14;
     ctx.font = picked ? `400 ${size}px "Do Hyeon", ${o.font}` : `600 ${size}px ${o.font}`;
     const tw = ctx.measureText(p.name).width;
     const pad = picked ? 11 : 0;

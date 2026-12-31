@@ -14,7 +14,8 @@
   .top-three,
   .asked,
   .missed,
-  .page {
+  .page,
+  footer {
     padding-inline: 18px;
   }
   .intro {
@@ -24,7 +25,8 @@
     font-size: 23px;
   }
   .intro p {
-    font-size: 14px;
+    font-size: 15px;
+    line-height: 1.45;
   }
   .window {
     padding-inline: 8px;
@@ -34,7 +36,7 @@
     border-radius: 50px;
   }
   .pane canvas {
-    height: 318px;
+    height: 306px;
     border-width: 4px;
     border-radius: 42px;
   }
@@ -78,7 +80,8 @@
   }
   .window figcaption span,
   .best {
-    font-size: 14px;
+    font-size: 15px;
+    line-height: 1.5;
   }
   .tray .in {
     grid-template-columns: minmax(0, 1fr);
@@ -169,7 +172,7 @@
     font-size: 25px;
   }
   .hill time {
-    font-size: 16px;
+    font-size: 17px;
   }
   .hill > a {
     display: block;

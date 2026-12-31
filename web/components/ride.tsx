@@ -160,8 +160,10 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
 
   // 그리기. 그릴 값은 ref에 두고, 움직이는 고리는 언제나 하나만 돈다.
   const paint = () => {
-    if (canvas.current)
-      draw(canvas.current, { line, sky, trip, km, side, minute: m, sun: day, picks, motion: motion.current, pan: pan.current, focus: nowSeen[0]?.name ?? "", font: getComputedStyle(document.body).fontFamily, date, clear: answer.current ? answer.current.offsetTop + answer.current.offsetHeight : 0 });
+    if (!canvas.current) return;
+    const box = answer.current;
+    const words = box ? [...box.children].map((e): [number, number] => [box.offsetLeft + (e as HTMLElement).offsetWidth, box.offsetTop + (e as HTMLElement).offsetTop + (e as HTMLElement).offsetHeight]) : [];
+    draw(canvas.current, { line, sky, trip, km, side, minute: m, sun: day, picks, motion: motion.current, pan: pan.current, focus: nowSeen[0]?.name ?? "", font: getComputedStyle(document.body).fontFamily, date, clear: words.at(-1)?.[1] ?? 0, words });
   };
   const latest = useRef(paint);
   useEffect(() => {
@@ -509,7 +511,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
         )}
       </section>
       ) }, ...(week ? [
-        { id: "seats", label: "역별 자리", node: <Board line={line} picks={picks} from={trip.from} to={trip.to} /> },
+        { id: "seats", label: "역별 자리", node: <Board line={line} picks={picks} from={trip.from} to={trip.to} week={week} /> },
         { id: "ai", label: "AI 추천", node: ai },
       ] : [])]} />
     </>

@@ -52,7 +52,7 @@ export function visibleAt(peaks: Peak[], line: Line, km: number, stored: Side) {
 
 export function draw(
   canvas: HTMLCanvasElement,
-  o: { line: Line; sky: Uint8Array | null; trip: Trip; km: number; side: Side; minute: number; sun: { rise: number; set: number }; picks: Peak[]; motion: number; font: string; date: string; clear: number; pan: { v: number; ease: boolean }; focus: string },
+  o: { line: Line; sky: Uint8Array | null; trip: Trip; km: number; side: Side; minute: number; sun: { rise: number; set: number }; picks: Peak[]; motion: number; font: string; date: string; clear: number; words: [right: number, bottom: number][]; pan: { v: number; ease: boolean }; focus: string },
 ) {
   const ctx = canvas.getContext("2d")!;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -146,11 +146,15 @@ export function draw(
     const x = X(p.az);
     const left = Math.max(14 + pad, Math.min(w - tw - 14 - pad, x - tw / 2));
     if (used.some(([a, b]) => left - pad < b + 8 && left + tw + pad > a - 8)) return;
-    used.push([left - pad, left + tw + pad]);
     const py = base - Math.min(Math.max(p.rise, groundAt(p.az) - 0.3), 13) * V;
     // 아파트가 있는 구간에서는 이름을 지붕 위로 올린다
     const roof = city ? base - (h - base) * 0.9 : h;
-    const ty = Math.max(o.clear + size + 14, Math.min(py, roof) - (picked ? 34 : 16));
+    // 답 글씨가 바로 위에 있을 때만 그 아래로 내린다
+    const under = Math.max(8, ...o.words.filter(([right]) => left - pad < right + 12).map(([, bottom]) => bottom));
+    const ty = Math.max(under + size + 14, Math.min(py, roof) - (picked ? 34 : 16));
+    // 답 글씨에 밀려 능선 위에 겹치는 작은 이름은 적지 않는다
+    if (!picked && ty > Math.min(py, roof) - 6) return;
+    used.push([left - pad, left + tw + pad]);
     if (picked) {
       // 산꼭대기의 표지석처럼, 어떤 하늘에서도 읽히는 흰 판에 이름을 적는다
       ctx.fillStyle = "#fff";

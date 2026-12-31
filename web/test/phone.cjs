@@ -26,9 +26,12 @@ const measure = () => {
     field: fields.length ? Math.min(...fields.map(size)) : Infinity,
     answer: bottom(".answer h2"),
     window: bottom(".window canvas"),
-    ticket: bottom(".ticket select"),
+    ticket: bottom(".ticket .leg input"),
   };
 };
+
+// 창이 그려지면 버튼도 눌린다
+const ready = (page) => page.waitForFunction(() => !document.querySelector(".window canvas") || document.querySelector(".window canvas").width !== 300);
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
@@ -41,12 +44,21 @@ const measure = () => {
     for (const path of pages) {
       await page.goto(base + path, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
-      const m = await page.evaluate(measure);
-      got.push(m);
-      if (m.over > 0 || m.cut || m.tap < 40 || m.text < 13 || m.field < 16) bad.push(`${width} ${path} ${JSON.stringify(m)}`);
+      const check = async (where) => {
+        const m = await page.evaluate(measure);
+        got.push(m);
+        if (m.over > 0 || m.cut || m.tap < 40 || m.text < 13 || m.field < 16) bad.push(`${width} ${where} ${JSON.stringify(m)}`);
+      };
+      await check(path);
+      // 탭이 있으면 하나씩 열어 같은 것을 잰다
+      for (const tab of (await page.getByRole("tab").all()).slice(1)) {
+        await ready(page);
+        await tab.click();
+        await check(`${path} ${await tab.innerText()}`);
+      }
     }
     await page.goto(base);
-    await page.waitForFunction(() => document.querySelector(".window canvas").width !== 300); // 창이 그려지면 버튼도 눌린다
+    await ready(page);
     await page.getByRole("button", { name: "이 기차 담아 두기" }).click();
     await page.goto(`${base}/line/seoul-busan`);
     const kept = await page.locator(".saved li").count();
@@ -57,7 +69,7 @@ const measure = () => {
     return `| ${width}×${height} | ${max("over")}px | ${max("cut")}곳 | ${got[0].answer}px | ${got[0].window}px | ${got[0].ticket}px | ${min("tap")}px | ${min("text")}px | ${min("field")}px | ${kept ? "남음" : "없음"} |`;
   }));
   await browser.close();
-  console.log("| 화면 | 가로 넘침 | 잘린 칸 | 앉을 쪽 아래 끝 | 열차 창 아래 끝 | 기차표 역 아래 끝 | 가장 낮은 버튼 | 가장 작은 글자 | 입력 글자 | 다시 열었을 때 담아 둔 기차 |");
+  console.log("| 화면 | 가로 넘침 | 잘린 칸 | 앉을 쪽 아래 끝 | 열차 창 아래 끝 | 기차표 시각 아래 끝 | 가장 낮은 버튼 | 가장 작은 글자 | 입력 글자 | 다시 열었을 때 담아 둔 기차 |");
   console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   console.log(rows.join("\n"));
   if (bad.length) {

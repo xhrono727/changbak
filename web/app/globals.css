@@ -382,30 +382,67 @@ header nav a:hover {
   background: var(--ink);
   color: #fff;
 }
+/* ==== 창턱 아래 탭: 고른 탭은 아래 내용과 같은 색으로 이어진다 ==== */
+.tabbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 4px;
+  padding: 8px max(24px, calc((100% - 1072px) / 2)) 0;
+  background: #cbd2d7;
+}
+.car + .tabs .tabbar {
+  border-top: 8px solid #f7f8f9;
+}
+.tabbar button {
+  min-height: 46px;
+  padding: 8px 20px;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  white-space: nowrap;
+}
+.tabbar [aria-selected="true"] {
+  background: #fff;
+}
+.tabbar [data-tab="ticket"][aria-selected="true"] {
+  background: var(--tray);
+  color: #fff;
+}
+.tabbar [data-tab="seats"][aria-selected="true"] {
+  background: #11181d;
+  color: #fff;
+}
+/* 어두운 탭은 맨 아래까지 이어지게 한다 */
+main:has(.tabbar [data-tab="ticket"][aria-selected="true"], .tabbar [data-tab="seats"][aria-selected="true"]) + footer {
+  margin-top: 0;
+}
+.page .tabbar {
+  margin-top: 26px;
+  padding-inline: 8px;
+}
 /* ==== 선반 위 기차표 ==== */
 .tray {
   background: var(--tray);
   color: #fff;
-  border-top: 10px solid #f7f8f9;
 }
 .tray .in {
   display: grid;
   grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
   gap: 0 56px;
   align-items: center;
-  padding-block: 18px 30px;
+  padding-block: 28px 34px;
 }
 .lines {
   display: flex;
-  gap: 22px;
-  margin-bottom: 8px;
+  gap: 16px;
 }
 .lines a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   font-weight: 700;
-  color: #ced6dc;
+  color: #c3d9ef;
   text-decoration: none;
 }
 .lines [aria-current] {
@@ -439,10 +476,6 @@ header nav a:hover {
   padding: 0 18px;
   background: var(--blue);
   color: #fff;
-}
-.ticket .day span {
-  color: #fff;
-  font-size: 14px;
 }
 .ticket select,
 .ticket input {
@@ -544,7 +577,7 @@ header nav a:hover {
 }
 .ends {
   position: sticky;
-  top: 0;
+  top: 54px;
   z-index: 2;
   display: flex;
   justify-content: space-between;
@@ -778,6 +811,9 @@ header nav a:hover {
   font-size: 14px;
   color: var(--soft);
 }
+.wait {
+  padding-block: 40px;
+}
 .verdict > .src {
   padding-block: 16px 0;
 }
@@ -789,7 +825,6 @@ header nav a:hover {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   gap: 24px 64px;
-  margin-top: 52px;
   padding: 44px max(24px, calc((100% - 1072px) / 2)) 48px;
   background: #11181d;
   color: #fff;

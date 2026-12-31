@@ -1,5 +1,5 @@
 /* ==== 휴대폰 (620px 이하) ====
- * 390x844에서 앉을 쪽, 열차 창, 기차표의 역이 스크롤 없이 한 화면에 들어오게 맞췄다.
+ * 390x844에서 앉을 쪽, 열차 창, 기차표의 역과 날짜와 시각이 스크롤 없이 한 화면에 들어오게 맞췄다.
  * 입력 글자는 16px 이상이라 iPhone에서 화면이 확대되지 않고, 버튼과 메뉴는 높이 40px 이상이다.
  */
 @media (max-width: 620px) {
@@ -34,7 +34,7 @@
     border-radius: 50px;
   }
   .pane canvas {
-    height: 360px;
+    height: 318px;
     border-width: 4px;
     border-radius: 42px;
   }
@@ -45,7 +45,7 @@
   }
   .answer h2 {
     max-width: 6em;
-    font-size: 50px;
+    font-size: 46px;
   }
   .answer h2[data-long] {
     max-width: none;
@@ -70,7 +70,7 @@
     padding-inline: 15px;
   }
   .window figcaption {
-    padding: 2px 10px 12px;
+    padding: 4px 10px 8px;
   }
   .window strong {
     flex-basis: 100%;
@@ -83,10 +83,42 @@
   .tray .in {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
-    padding-block: 4px 22px;
+    padding-block: 12px 24px;
+  }
+  .tabbar {
+    gap: 0;
+    padding: 6px 8px 0;
+  }
+  .tabbar button {
+    flex: 1 1 auto;
+    min-height: 42px;
+    padding: 6px 4px;
+    font-size: 15px;
+  }
+  .page .tabbar {
+    margin-inline: -18px;
+  }
+  .ends {
+    top: 48px;
   }
   .lines {
-    margin-bottom: 4px;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .ticket .day {
+    padding-inline: 14px;
+  }
+  .ticket .leg {
+    padding: 8px 0 6px 14px;
+  }
+  .ticket .to + .leg {
+    padding: 8px 14px 6px 0;
+  }
+  .ticket .leg label + label {
+    margin-top: 0;
+  }
+  .ticket .to {
+    margin-top: 32px;
   }
   .ticket select {
     font-size: 31px;

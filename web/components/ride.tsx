@@ -10,6 +10,8 @@ import { isLight, sun } from "../lib/sun";
 import type { Shape } from "../lib/shape";
 import Route from "./route";
 import { draw } from "./scene";
+import Board from "./board";
+import Tabs from "./tabs";
 
 export type PickInfo = { url: string; rank: number; categoryName: string };
 type Props = {
@@ -23,6 +25,8 @@ type Props = {
   shapes: Record<string, Shape>;
   /** 노선 고르기 */
   lines: React.ReactNode;
+  /** AI 추천 탭: 앞에 꼽은 산, 질문, 가까워도 안 보이는 산 */
+  ai: React.ReactNode;
   /** 창 위에 놓을 것: 담아 둔 기차, 알림 */
   children: React.ReactNode;
   start: { from: string; to: string; dep: string; arr: string; date: string; side: Side | null };
@@ -51,7 +55,7 @@ function beep() {
   }
 }
 
-export default function Ride({ line, picks, info, week, named, shapes, lines, children, start }: Props) {
+export default function Ride({ line, picks, info, week, named, shapes, lines, ai, children, start }: Props) {
   const [from, setFrom] = useState(start.from);
   const [to, setTo] = useState(start.to);
   const [dep, setDep] = useState(start.dep);
@@ -147,7 +151,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
   // 주소에 여정을 담아 그대로 보낼 수 있게 한다
   const query = new URLSearchParams({ from, to, dep, arr, date, side }).toString();
   useEffect(() => {
-    if (!first.current) window.history.replaceState(null, "", `/line/${line.slug}${named ? `/${from}/${to}` : ""}?${query}`);
+    if (!first.current) window.history.replaceState(null, "", `/line/${line.slug}${named ? `/${from}/${to}` : ""}?${query}${location.hash}`);
   }, [query]);
 
   const nowSeen = all.filter((s) => s.side === side && m >= s.start && m <= s.end);
@@ -404,7 +408,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
           <figcaption>
             <button onClick={jump} disabled={!all.some((s) => s.side === side)}>다음 산으로</button>
             <strong>{headline}</strong>
-            <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}{now && !tunnel && !dark && <>, <a href={now.url} target="_blank" rel="noreferrer" title={`GenRank.com ${now.categoryName} ${now.rank}위`}>{now.rank}위</a></>}</span>
+            <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}{now && !tunnel && !dark && !best.some((s) => s.name === nowSeen[0].name) && <>, <a href={now.url} target="_blank" rel="noreferrer" title={`GenRank.com ${now.categoryName} ${now.rank}위`}>{now.rank}위</a></>}</span>
             {say && <p className="live" aria-hidden="true">{say}</p>}
             {week && best.length > 0 && (
               <p className="best">
@@ -419,15 +423,15 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
         </figure>
       </div>
 
+      <Tabs name="기차 정보" tabs={[{ id: "ticket", label: "기차표", node: (
       <div className="tray">
         <div className="in">
           <div className="paper">
-            {lines}
             <form className="ticket" onSubmit={(e) => e.preventDefault()} aria-label="기차표">
-              <label className="day">
-                <span>타는 날</span>
-                <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-              </label>
+              <div className="day">
+                {lines}
+                <input type="date" aria-label="타는 날" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
+              </div>
               <div className="leg">
                 <label>
                   <span>출발역</span>
@@ -436,8 +440,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
                   </select>
                 </label>
                 <label>
-                  <span>출발 시각</span>
-                  <input type="time" value={dep} onChange={(e) => e.target.value && change(from, to, e.target.value, false)} />
+                  <input type="time" aria-label="출발 시각" value={dep} onChange={(e) => e.target.value && change(from, to, e.target.value, false)} />
                 </label>
               </div>
               <svg className="to" viewBox="0 0 28 28" aria-hidden="true"><path d="M8 4l14 10L8 24z" /></svg>
@@ -449,8 +452,7 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
                   </select>
                 </label>
                 <label>
-                  <span>도착 시각</span>
-                  <input type="time" value={arr} onChange={(e) => { if (e.target.value) { setArr(e.target.value); setArrTyped(true); } }} />
+                  <input type="time" aria-label="도착 시각" value={arr} onChange={(e) => { if (e.target.value) { setArr(e.target.value); setArrTyped(true); } }} />
                 </label>
               </div>
               <div className="stub">
@@ -468,8 +470,9 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
           </div>
         </div>
       </div>
-
-      <section className="verdict" aria-label="보이는 산과 시각">
+      ) }, { id: "mountains", label: "보이는 산", node: (
+      <section className="verdict">
+        {!week && <p className="in wait">추천 목록을 받으면 산과 시각이 여기에 나옵니다.</p>}
         {week && all.length === 0 && (
           <div className="empty in" role="status">
             <h2>{trip.from.name}~{trip.to.name}에서는 보이는 산이 0곳입니다</h2>
@@ -499,6 +502,10 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ch
         )}
         {week && <p className="src in">능선은 실제 지형이고 높이만 늘려 그렸습니다. 창 아래쪽의 논과 집은 그냥 그림입니다. 맑은 날을 기준으로 계산해서 날씨와 건물은 빠져 있습니다. 산 목록과 순위 출처: <a href="https://www.genrank.com/ko-kr/c/places-travel-mountains" target="_blank" rel="noreferrer">GenRank.com 산 및 등산로</a>, {week}.</p>}
       </section>
+      ) }, ...(week ? [
+        { id: "seats", label: "역별 자리", node: <Board line={line} picks={picks} from={trip.from} to={trip.to} /> },
+        { id: "ai", label: "AI 추천", node: ai },
+      ] : [])]} />
     </>
   );
 }

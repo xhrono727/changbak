@@ -19,6 +19,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="ko">
       <body>
         <style href="changbak" precedence="default">{css}</style>
+        <noscript><style>{"[role=tabpanel][hidden]{display:block}"}</style></noscript>
         <header>
           <Link href="/" className="mark">창밖</Link>
           <nav>

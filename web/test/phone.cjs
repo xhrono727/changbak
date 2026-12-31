@@ -26,6 +26,7 @@ const measure = () => {
     field: fields.length ? Math.min(...fields.map(size)) : Infinity,
     answer: bottom(".answer h2"),
     window: bottom(".window canvas"),
+    ticket: bottom(".ticket select"),
   };
 };
 
@@ -52,11 +53,11 @@ const measure = () => {
     await context.close();
     const min = (k) => Math.min(...got.map((m) => m[k]));
     const max = (k) => Math.max(...got.map((m) => m[k]));
-    return `| ${width}×${height} | ${max("over")}px | ${max("cut")}곳 | ${got[0].answer}px | ${got[0].window}px | ${min("tap")}px | ${min("text")}px | ${min("field")}px | ${kept ? "남음" : "없음"} |`;
+    return `| ${width}×${height} | ${max("over")}px | ${max("cut")}곳 | ${got[0].answer}px | ${got[0].window}px | ${got[0].ticket}px | ${min("tap")}px | ${min("text")}px | ${min("field")}px | ${kept ? "남음" : "없음"} |`;
   }));
   await browser.close();
-  console.log("| 화면 | 가로 넘침 | 잘린 칸 | 앉을 쪽 아래 끝 | 열차 창 아래 끝 | 가장 낮은 버튼 | 가장 작은 글자 | 입력 글자 | 다시 열었을 때 담아 둔 기차 |");
-  console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  console.log("| 화면 | 가로 넘침 | 잘린 칸 | 앉을 쪽 아래 끝 | 열차 창 아래 끝 | 기차표 역 아래 끝 | 가장 낮은 버튼 | 가장 작은 글자 | 입력 글자 | 다시 열었을 때 담아 둔 기차 |");
+  console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   console.log(rows.join("\n"));
   if (bad.length) {
     console.error(bad.join("\n"));

@@ -1,1 +1,25 @@
-{"name":"changbak","private":true,"version":"0.1.0","scripts":{"dev":"next dev","build":"next build","start":"next start","test":"node --test --experimental-strip-types test/*.test.ts"},"dependencies":{"next":"^16.5.3","react":"^19.3.1","react-dom":"^19.3.1"},"devDependencies":{"@types/node":"^26.6.12","@types/react":"^19.3.4","typescript":"^7.1.2"}}
+{
+  "name": "changbak",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "fonts": "node scripts/fonts.mjs",
+    "predev": "npm run fonts",
+    "dev": "next dev",
+    "prebuild": "npm run fonts",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test --experimental-strip-types test/*.test.ts"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "pretendard": "^1.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}

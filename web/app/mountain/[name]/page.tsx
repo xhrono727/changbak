@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Outline from "../../../components/outline";
 import Notice from "../../../components/notice";
 import { answered, LINES, loadLine, loadMountains, visibleOn, type Blocked, type FullPeak, type LineSlug, type Mountain } from "../../../lib/data";
 import { loadQuestions, questionUrl, weekLabel } from "../../../lib/genrank";
+import { mainShape } from "../../../lib/shape";
 import type { Line, Side } from "../../../lib/line";
 
 type Props = { params: Promise<{ name: string }> };
@@ -46,19 +48,21 @@ function Section({ m, b }: { m: Mountain; b: Blocked }) {
     <figure className="section">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`선로에서 ${b.by_km}km 떨어진 높이 ${b.by_m}m 능선이 ${m.name}을 가린다`}>
         <path d={`M0 ${base} ${b.profile.map((v, i) => `L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ")} L${W} ${base}Z`} className="land" />
+        <rect y={base} width={W} height={H - base} className="foot" />
         <line x1="0" y1={y(b.eye)} x2={bx} y2={y(b.by_m)} className="sight" />
         <circle cx="3" cy={y(b.eye)} r="4" className="eye" />
-        <text x="2" y={H - 8}>기차</text>
+        <text x="10" y={H - 8}>기차</text>
         <text x={Math.min(W - 90, Math.max(50, bx))} y={Math.max(14, y(b.by_m) - 10)} textAnchor="middle" className="wall">여기서 막힘</text>
-        <text x={W - 2} y={H - 8} textAnchor="end">{m.name} {m.place.elev}m</text>
+        <text x={W - 10} y={H - 8} textAnchor="end">{m.name} {m.place.elev}m</text>
       </svg>
       <figcaption>선로에서 가장 가까운 지점의 지형 단면입니다. {b.by_km}km 앞 높이 {b.by_m}m 지형이 시선을 막습니다. 높이는 늘려 그렸습니다.</figcaption>
     </figure>
   );
 }
 
-function OnLine({ m, line }: { m: Mountain; line: Line }) {
+async function OnLine({ m, line }: { m: Mountain; line: Line }) {
   const p = m.on[line.slug as LineSlug];
+  const shape = p?.spans.length ? await mainShape(m, line.slug as LineSlug) : null;
   const [head, tail] = [line.stations[0].name, line.stations.at(-1)!.name];
   const side = (s: Side, flip = false) => ((s === "L") !== flip ? "왼쪽" : "오른쪽");
   return (
@@ -68,6 +72,12 @@ function OnLine({ m, line }: { m: Mountain; line: Line }) {
       {p && p.spans.length > 0 && (
         <>
           <p>가장 크게 보이는 곳은 {where(line, biggest(p).best)}입니다. {tail}로 갈 때는 {side(biggest(p).side)} 창, {head}로 올 때는 {side(biggest(p).side, true)} 창입니다.</p>
+          {shape && (
+            <figure className="look">
+              <Outline shape={shape} />
+              <figcaption>{where(line, shape.km)}에서 창밖으로 보이는 실제 능선입니다. 주황색이 {m.name} 정상이고, 높이는 늘려 그렸습니다.</figcaption>
+            </figure>
+          )}
           <table>
             <thead><tr><th>구간</th><th>{tail} 방면</th><th>길이</th><th>산까지</th></tr></thead>
             <tbody>

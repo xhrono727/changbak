@@ -1,77 +1,174 @@
 /* ==== 휴대폰 (620px 이하) ====
- * 390x844에서 기차표, 앉을 쪽, 열차 창이 스크롤 없이 한 화면에 들어오게 맞췄다.
+ * 390x844에서 앉을 쪽, 열차 창, 기차표의 역이 스크롤 없이 한 화면에 들어오게 맞췄다.
  * 입력 글자는 16px 이상이라 iPhone에서 화면이 확대되지 않고, 버튼과 메뉴는 높이 40px 이상이다.
  */
 @media (max-width: 620px) {
   header {
-    padding-top: 6px;
+    min-height: 48px;
+    padding-inline: 18px;
   }
-  .section text {
-    font-size: 25px;
+  .in,
+  .intro,
+  .car > .saved,
+  .car > .notice,
+  .hidden-list,
+  main > .top-three,
+  .page {
+    padding-inline: 18px;
   }
-  .ticket {
-    grid-template-columns: repeat(6, 1fr);
+  .intro {
+    padding-block: 0 10px;
   }
-  .ticket label {
-    grid-column: span 3;
+  .intro h1 {
+    font-size: 20px;
   }
-  .ticket label:nth-child(n + 3) {
-    grid-column: span 2;
+  .intro p {
+    font-size: 14px;
   }
-  .ticket label:nth-child(3) {
-    border-left: 0;
-    padding-left: 0;
+  .window {
+    padding-inline: 8px;
   }
-  .ticket label:nth-child(n + 4) {
-    padding-left: 9px;
+  .pane {
+    padding: 8px;
+    border-radius: 50px;
+  }
+  .pane canvas {
+    height: 366px;
+    border-width: 4px;
+    border-radius: 42px;
+  }
+  .answer {
+    top: 30px;
+    left: 32px;
+    right: 28px;
+  }
+  .answer h2 {
+    max-width: 6em;
+    font-size: 42px;
+  }
+  .answer h2[data-long] {
+    max-width: none;
+    font-size: 27px;
+  }
+  .answer p {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+  .glass {
+    left: 24px;
+    right: 24px;
+    bottom: 26px;
+  }
+  .glass button {
+    font-size: 15px;
+  }
+  .sides button {
+    padding-inline: 11px;
+  }
+  .run {
+    padding-inline: 15px;
+  }
+  .window figcaption {
+    padding: 2px 10px 12px;
+  }
+  .window strong {
+    flex-basis: 100%;
+    font-size: 20px;
+  }
+  .window figcaption span,
+  .best {
+    font-size: 14px;
+  }
+  .tray .in {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 4px 22px;
+  }
+  .lines {
+    margin-bottom: 4px;
+  }
+  .ticket select {
+    font-size: 27px;
+  }
+  .ticket .leg input {
+    font-size: 18px;
   }
   .ticket input::-webkit-calendar-picker-indicator {
     display: none;
   }
-  .ticket label:nth-child(n + 3) {
-    border-top: 1px dashed var(--line);
-  }
-  .ticket label {
-    padding-right: 4px;
-  }
-  .ticket select,
-  .ticket input {
-    font-size: 16px;
-  }
-  .intro {
-    margin: 16px 0 10px;
-  }
-  .lines {
-    margin-bottom: 10px;
-  }
-  .window {
-    margin-left: -10px;
-    margin-right: -10px;
-  }
-  .window figcaption {
-    padding-inline: 12px;
-  }
-  .window canvas {
-    height: 264px;
-    border-width: 7px;
-    border-radius: 24px;
-  }
   .rail li:not([data-end]) {
     display: none;
   }
-  .play button,
+  .rail {
+    height: 60px;
+    margin-top: 10px;
+  }
+  .window figcaption button {
+    top: 4px;
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 15px;
+  }
+  .aboard button {
+    width: 100%;
+  }
+  .aboard p {
+    min-height: 0;
+  }
+  .map {
+    padding-inline: 14px;
+  }
+  .hill {
+    width: calc(50% - 26px);
+  }
+  .hill::before {
+    width: 20px;
+  }
+  .hill::after,
+  .hill[data-side="L"]::after {
+    right: -37px;
+  }
+  .hill[data-side="R"]::after {
+    right: auto;
+    left: -37px;
+  }
+  .hill::before,
+  .hill::after {
+    top: 68px;
+  }
+  .outline {
+    height: 62px;
+  }
+  .hill b {
+    font-size: 21px;
+  }
+  .hill time {
+    font-size: 16px;
+  }
+  .hill > a {
+    display: block;
+    line-height: 1.35;
+  }
   .do > * {
-    flex: 1 1 auto;
-    text-align: center;
+    flex: 1 1 100%;
   }
-  .play button {
-    flex-basis: 40%;
+  .seats {
+    columns: 1;
   }
-  .play .main {
-    flex-basis: 100%;
+  .seats a {
+    font-size: 17px;
   }
-  .table {
-    grid-template-columns: 1fr;
-    gap: 26px;
+  .seats span {
+    font-size: 14px;
+  }
+  .list.hills li {
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+  .look .outline {
+    height: 140px;
+  }
+  .section text {
+    font-size: 25px;
   }
 }

@@ -5,18 +5,31 @@ type RGB = [number, number, number];
 const mix = (a: RGB, b: RGB, t: number): RGB => a.map((v, i) => Math.round(v + (b[i] - v) * t)) as RGB;
 const css = (c: RGB) => `rgb(${c.join(",")})`;
 
-// 하늘과 능선의 먹색. 해 높이에 따라 섞는다.
-const DAY = { sky: [217, 224, 222] as RGB, low: [236, 233, 222] as RGB, ink: [44, 58, 56] as RGB };
-const EDGE = { sky: [150, 160, 172] as RGB, low: [232, 186, 148] as RGB, ink: [43, 42, 52] as RGB };
-const NIGHT = { sky: [22, 26, 34] as RGB, low: [30, 34, 43] as RGB, ink: [12, 14, 19] as RGB };
+// 하늘, 능선, 들의 색. 해 높이에 따라 섞는다.
+type Tone = { sky: RGB; low: RGB; near: RGB; mid: RGB; far: RGB; dim: number };
+const DAY: Tone = { sky: [30, 110, 176], low: [228, 235, 226], near: [38, 88, 62], mid: [88, 136, 120], far: [146, 180, 188], dim: 0 };
+const EDGE: Tone = { sky: [62, 74, 124], low: [247, 176, 116], near: [52, 50, 62], mid: [104, 84, 100], far: [178, 132, 128], dim: 0.35 };
+const NIGHT: Tone = { sky: [14, 21, 40], low: [38, 50, 78], near: [9, 14, 22], mid: [17, 25, 38], far: [26, 36, 54], dim: 0.8 };
 
-function palette(minute: number, s: { rise: number; set: number }) {
+function tone(minute: number, s: { rise: number; set: number }): Tone {
   const up = Math.min(minute - s.rise, s.set - minute); // 해가 뜬 뒤, 또는 지기 전까지 남은 분
-  const t = Math.max(0, Math.min(1, (up - 5) / 60));
-  const n = Math.max(0, Math.min(1, (-up - 5) / 35));
-  const pick = (k: "sky" | "low" | "ink") => (up >= 5 ? mix(EDGE[k], DAY[k], t) : mix(EDGE[k], NIGHT[k], n));
-  return { sky: pick("sky"), low: pick("low"), ink: pick("ink") };
+  const [a, b, t] = up >= 5 ? [EDGE, DAY, Math.min(1, (up - 5) / 60)] : [EDGE, NIGHT, Math.min(1, Math.max(0, (-up - 5) / 35))];
+  const c = (k: "sky" | "low" | "near" | "mid" | "far") => mix(a[k], b[k], t);
+  return { sky: c("sky"), low: c("low"), near: c("near"), mid: c("mid"), far: c("far"), dim: a.dim + (b.dim - a.dim) * t };
 }
+
+/** 타는 달의 들과 숲. 겨울은 벼를 벤 논, 봄은 물을 댄 논, 여름은 벼, 가을은 익은 벼. */
+function season(date: string): { field: RGB; row: RGB; wood: RGB; leaf: number } {
+  const m = +date.slice(5, 7);
+  if (m >= 6 && m <= 8) return { field: [112, 160, 74], row: [84, 134, 58], wood: [46, 104, 58], leaf: 0.15 };
+  if (m >= 9 && m <= 11) return { field: [224, 178, 66], row: [192, 144, 44], wood: [166, 92, 42], leaf: 0.38 };
+  if (m >= 4 && m <= 5) return { field: [150, 178, 176], row: [112, 146, 122], wood: [104, 150, 82], leaf: 0.25 };
+  return { field: [206, 184, 122], row: [172, 148, 88], wood: [104, 98, 72], leaf: 0.3 };
+}
+const seed = (n: number) => {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
 
 export type Label = { name: string; x: number; y: number; km: number; picked: boolean };
 
@@ -39,7 +52,7 @@ export function visibleAt(peaks: Peak[], line: Line, km: number, stored: Side) {
 
 export function draw(
   canvas: HTMLCanvasElement,
-  o: { line: Line; sky: Uint8Array | null; trip: Trip; km: number; side: Side; minute: number; sun: { rise: number; set: number }; picks: Peak[]; motion: number; font: string; pan: { v: number; ease: boolean }; focus: string },
+  o: { line: Line; sky: Uint8Array | null; trip: Trip; km: number; side: Side; minute: number; sun: { rise: number; set: number }; picks: Peak[]; motion: number; font: string; date: string; clear: number; pan: { v: number; ease: boolean }; focus: string },
 ) {
   const ctx = canvas.getContext("2d")!;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -51,7 +64,11 @@ export function draw(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const stored: Side = direction(o.trip) === 1 ? o.side : o.side === "L" ? "R" : "L";
   const { bins, halfFov, unit, layers, count, stepKm } = o.line.sky;
-  const c = palette(o.minute, o.sun);
+  const c = tone(o.minute, o.sun);
+  const land = season(o.date);
+  const dusk = (x: RGB) => css(mix(x, c.near, c.dim));
+  // 기차가 앞으로 가면 왼쪽 창의 풍경은 왼쪽으로, 오른쪽 창의 풍경은 오른쪽으로 흐른다
+  const flow = (o.side === "L" ? -1 : 1) * o.motion;
   const tunnel = tunnelAt(o.line, o.km);
 
   if (tunnel) {
@@ -59,18 +76,18 @@ export function draw(
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = "#24282a";
     const gap = 150;
-    const go = (o.side === "R" ? -1 : 1) * o.motion * 260;
+    const go = flow * 260;
     for (let x = (((go % gap) + gap) % gap) - gap; x < w; x += gap) ctx.fillRect(x, h * 0.3, 56, 5);
     return;
   }
 
-  // 하늘: 번지는 대신 네 겹의 띠로 칠한다
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = css(mix(c.sky, c.low, i / 3));
-    ctx.fillRect(0, (h * 0.78 * i) / 4, w, h);
+  // 하늘: 번지게 하지 않고 물감처럼 여덟 띠로 칠한다
+  const base = h * (w < 620 ? 0.77 : 0.74);
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = css(mix(c.sky, c.low, Math.max(0, (i / 7 - 0.3) / 0.7) ** 1.15));
+    ctx.fillRect(0, (base * i) / 8, w, h);
   }
 
-  const base = h * 0.8;
   const fov = w < 620 ? 30 : 44;
   // 좁은 화면에서는 고개를 돌리듯, 추천한 산이 창 안에 들어오게 시선을 옮긴다
   const first = (a: { name: string; rise: number }, b: { name: string; rise: number }) => +(b.name === o.focus) - +(a.name === o.focus) || b.rise - a.rise;
@@ -81,7 +98,8 @@ export function draw(
   o.pan.v += (want - o.pan.v) * (o.pan.ease ? 0.05 : 1);
   const pan = o.pan.v;
   const X = (az: number) => w / 2 + ((az - pan) / fov) * (w / 2);
-  const V = Math.min((h * 0.6) / 11, 24); // 1도에 몇 px
+  // 1도에 몇 px. 6.5도까지 솟는 산은 이름표까지 글씨 아래에 들어온다
+  const V = Math.min((h * 0.5) / 11, 24, Math.max(9, (base - o.clear - 52) / 6.5));
   const f = Math.max(0, Math.min(count - 1.001, o.km / stepKm));
   const k = Math.floor(f), u = f - k;
   const s = stored === "R" ? 1 : 0;
@@ -90,7 +108,7 @@ export function draw(
 
   if (o.sky) {
     for (let l = layers - 1; l >= 0; l--) {
-      ctx.fillStyle = css(mix(c.ink, c.low, [0.08, 0.42, 0.7][l]));
+      ctx.fillStyle = css(mix([c.near, c.mid, c.far][l], land.wood, (1 - c.dim) * land.leaf * [1, 0.6, 0.15][l]));
       ctx.beginPath();
       ctx.moveTo(-2, h);
       for (let b = 0; b < bins; b++) {
@@ -104,12 +122,10 @@ export function draw(
     }
   }
 
-  // 선로 옆 둑과 전차선 기둥
-  ctx.fillStyle = css(mix(c.ink, [0, 0, 0], 0.25));
-  ctx.fillRect(0, h * 0.9, w, h);
-  const gap = w * 1.15;
-  const go = (o.side === "R" ? -1 : 1) * o.motion * 190;
-  for (let x = (((go % gap) + gap) % gap) - gap; x < w + gap; x += gap) ctx.fillRect(x, 0, 7, h);
+  const city = o.line.urban.some(([a, b]) => o.km >= a && o.km <= b);
+  ground(ctx, { w, h, base, flow, city, land, dusk, dim: c.dim });
+
+  if (!o.sky) return; // 능선을 받기 전에는 이름을 띄우지 않는다
 
   // 이름표: AI가 추천한 산을 먼저, 남는 자리에 다른 봉우리
   const groundAt = (az: number) => top[Math.round(((az + halfFov) / (2 * halfFov)) * (bins - 1))] ?? 0;
@@ -121,21 +137,122 @@ export function draw(
     .sort((a, b) => b.rise - a.rise)
     .slice(0, 6);
   const used: [number, number][] = [];
-  const dark = o.minute < o.sun.rise - 5 || o.minute > o.sun.set + 5;
+  const night = c.dim > 0.55;
   const label = (p: (typeof picks)[number], picked: boolean) => {
-    const size = picked ? (w < 620 ? 25 : 34) : 13;
-    ctx.font = `${picked ? 600 : 400} ${size}px ${o.font}`;
+    const size = picked ? (w < 620 ? 20 : 26) : 13;
+    ctx.font = `${picked ? 800 : 600} ${size}px ${o.font}`;
     const tw = ctx.measureText(p.name).width;
+    const pad = picked ? 11 : 0;
     const x = X(p.az);
-    const left = Math.max(12, Math.min(w - tw - 12, x - tw / 2));
-    if (used.some(([a, b]) => left < b + 10 && left + tw > a - 10)) return;
-    used.push([left, left + tw]);
+    const left = Math.max(14 + pad, Math.min(w - tw - 14 - pad, x - tw / 2));
+    if (used.some(([a, b]) => left - pad < b + 8 && left + tw + pad > a - 8)) return;
+    used.push([left - pad, left + tw + pad]);
     const py = base - Math.min(Math.max(p.rise, groundAt(p.az) - 0.3), 13) * V;
-    const ty = Math.max(size + 14, py - (picked ? 46 : 20));
-    ctx.fillStyle = picked ? (dark ? "#ff9d76" : "#b8330f") : dark ? "#aab0b5" : css(mix(c.ink, c.sky, 0.12));
-    ctx.fillRect(x - (picked ? 1 : 0.5), ty + 7, picked ? 2 : 1, Math.max(0, py - ty - 9));
-    ctx.fillText(p.name, left, ty);
+    // 아파트가 있는 구간에서는 이름을 지붕 위로 올린다
+    const roof = city ? base - (h - base) * 0.9 : h;
+    const ty = Math.max(o.clear + size + 14, Math.min(py, roof) - (picked ? 34 : 16));
+    if (picked) {
+      // 산꼭대기의 표지석처럼, 어떤 하늘에서도 읽히는 흰 판에 이름을 적는다
+      ctx.fillStyle = "#fff";
+      ctx.beginPath();
+      ctx.roundRect(left - pad, ty - size - 5, tw + pad * 2, size + 17, 5);
+      ctx.fill();
+      ctx.fillRect(x - 1.5, ty + 10, 3, Math.max(0, py - ty - 9));
+      ctx.fillStyle = "#14202b";
+      ctx.fillText(p.name, left, ty + 2);
+    } else {
+      ctx.fillStyle = night ? "#b6c2d6" : "#1d3a4a";
+      ctx.fillRect(x - 0.5, ty + 5, 1, Math.max(0, py - ty - 6));
+      ctx.fillText(p.name, left, ty);
+    }
   };
   picks.sort(first).forEach((p) => label(p, true));
   rest.forEach((p) => label(p, false));
+}
+
+type Ground = { w: number; h: number; base: number; flow: number; city: boolean; land: ReturnType<typeof season>; dusk: (c: RGB) => string; dim: number };
+
+/** 창 아래쪽의 들과 마을. 능선과 달리 자료가 아니라 꾸민 그림이고, 가까울수록 빨리 지나간다. */
+function ground(ctx: CanvasRenderingContext2D, { w, h, base, flow, city, land, dusk, dim }: Ground) {
+  const deep = h - base;
+  ctx.fillStyle = dusk(city ? [146, 156, 150] : land.field);
+  ctx.fillRect(0, base, w, deep);
+  // 같은 간격으로 놓인 것을 속도에 맞춰 흘려 보낸다
+  const each = (gap: number, speed: number, paint: (x: number, n: number) => void) => {
+    const go = flow * speed;
+    for (let n = Math.floor((-go - gap) / gap); n * gap + go < w + gap; n++) paint(n * gap + go, n);
+  };
+
+  if (city) {
+    each(74, 26, (x, n) => {
+      const r = seed(n);
+      const tall = deep * (0.5 + r * 0.6);
+      ctx.fillStyle = dusk(r > 0.5 ? [232, 229, 220] : [214, 219, 222]);
+      ctx.fillRect(x, base + deep * 0.2 - tall, 46 + r * 14, tall);
+      ctx.fillStyle = dim > 0.55 ? "#f3cf7a" : dusk([128, 146, 160]);
+      for (let y = base + deep * 0.2 - tall + 8; y < base + deep * 0.1; y += 9) for (let i = 0; i < 4; i++) if (dim <= 0.55 || seed(n * 31 + y + i) > 0.45) ctx.fillRect(x + 6 + i * 11, y, 6, 4);
+    });
+  } else {
+    // 먼 나무 줄
+    each(38, 16, (x, n) => {
+      const r = seed(n + 40);
+      if (r < 0.35) return;
+      ctx.fillStyle = dusk(land.wood);
+      ctx.beginPath();
+      ctx.ellipse(x + 14, base + 2, 15 + r * 9, 5 + r * 6, 0, Math.PI, 0);
+      ctx.fill();
+    });
+    // 논둑과 벼 줄
+    for (let i = 1; i < 9; i++) {
+      const u = (i / 9) ** 1.7;
+      ctx.fillStyle = dusk(land.row);
+      if (i % 3 === 0) ctx.fillRect(0, base + deep * u, w, 1.5 + u * 5);
+      else each(30 + u * 90, 24 + u * 330, (x) => ctx.fillRect(x, base + deep * u, 16 + u * 52, 1 + u * 3));
+    }
+    // 집과 비닐하우스
+    each(190, 44, (from, n) => {
+      const r = seed(n + 7);
+      const x = from + seed(n + 90) * 70;
+      const y = base + deep * (0.13 + seed(n + 23) * 0.08);
+      if (r < 0.36) return;
+      if (r < 0.56) {
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = dusk(i % 2 ? [226, 234, 236] : [240, 244, 243]);
+          ctx.beginPath();
+          ctx.ellipse(x + 18 + i * 30, y, 15, 12, 0, Math.PI, 0);
+          ctx.fill();
+        }
+        return;
+      }
+      const wide = 34 + r * 16;
+      ctx.fillStyle = dusk([240, 235, 222]);
+      ctx.fillRect(x + 6, y - 15, wide, 15);
+      ctx.fillStyle = dim > 0.55 ? "#f3cf7a" : dusk([92, 104, 110]);
+      ctx.fillRect(x + 13, y - 10, 6, 5);
+      ctx.fillRect(x + wide - 8, y - 10, 6, 5);
+      ctx.fillStyle = dusk(r > 0.84 ? [198, 84, 52] : r > 0.68 ? [44, 104, 164] : [74, 116, 92]);
+      ctx.beginPath();
+      ctx.moveTo(x, y - 14);
+      ctx.lineTo(x + 11, y - 25);
+      ctx.lineTo(x + wide + 1, y - 25);
+      ctx.lineTo(x + wide + 12, y - 14);
+      ctx.fill();
+    });
+  }
+
+  // 전차선 기둥과 늘어진 전선
+  const gap = Math.max(460, w * 1.1);
+  each(gap, 400, (from) => {
+    const x = from - 40; // 멈춰 있을 때는 기둥이 창에 걸리지 않게
+    ctx.strokeStyle = "#1c2730";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, h * 0.03);
+    ctx.quadraticCurveTo(x + gap / 2, h * 0.09, x + gap, h * 0.03);
+    ctx.stroke();
+    ctx.fillStyle = "#1c2730";
+    ctx.fillRect(x - 5, 0, 10, h);
+    ctx.fillStyle = "#5c6a74";
+    ctx.fillRect(x - 5, 0, 3, h);
+  });
 }

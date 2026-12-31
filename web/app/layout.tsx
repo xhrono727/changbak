@@ -1,11 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata, Viewport } from "next";
-import { Hahmlet, IBM_Plex_Sans_KR } from "next/font/google";
 import Link from "next/link";
-
-const serif = Hahmlet({ weight: ["400", "600"], preload: false, variable: "--serif" });
-const sans = IBM_Plex_Sans_KR({ weight: ["400", "600"], preload: false, variable: "--sans" });
 
 // 꾸밈 규칙은 첫 HTML의 <style>에 넣는다. 열차 안처럼 통신이 느려도 꾸밈 파일을 기다리지 않고 바로 그린다.
 const css = ["globals.css", "phone.css"].map((f) => readFileSync(join(process.cwd(), "app", f), "utf8")).join("\n");
@@ -16,11 +12,11 @@ export const metadata: Metadata = {
   description: "AI가 추천한 산이 기차 왼쪽 창으로 보일지 오른쪽 창으로 보일지, 몇 시 몇 분에 보일지 알려 드립니다. 용산–목포, 서울–부산 고속열차.",
   openGraph: { siteName: "창밖", locale: "ko_KR", type: "website" },
 };
-export const viewport: Viewport = { themeColor: "#ece9de" };
+export const viewport: Viewport = { themeColor: "#e6e9eb" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="ko">
       <body>
         <style href="changbak" precedence="default">{css}</style>
         <header>
@@ -35,6 +31,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <p>추천 데이터 출처: <a href="https://www.genrank.com">GenRank.com</a></p>
           <p>선로와 봉우리: Overture Maps Foundation, © OpenStreetMap contributors. 지형: Mapzen Terrain Tiles(SRTM 등).</p>
         </footer>
+        {/* 글꼴은 맨 뒤에서 받는다. 통신이 느리면 휴대폰 글꼴로 먼저 보이고, 받는 대로 바뀐다. */}
+        <link rel="stylesheet" href="/fonts/pretendard.css" />
       </body>
     </html>
   );

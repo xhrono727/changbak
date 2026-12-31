@@ -37,11 +37,13 @@ export default async function Page({ params }: Props) {
   if (!q) notFound();
   const all = answered(q, res.mountains);
   const seen = all.filter((a) => isVisible(a.m));
+  const from = (m: Mountain) => lines.filter((l) => visibleOn(m, l.slug as (typeof LINES)[number])).map((l) => l.name).join(", ");
   const Row = ({ m, count }: { m: Mountain; count: number }) => (
     <li>
       <Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link>
       <span>AI {q.ais}곳 중 {count}곳이 답함</span>
-      <a href={m.genrank.url}>{lines.filter((l) => visibleOn(m, l.slug as (typeof LINES)[number])).map((l) => `${l.name}에서 보임, `).join("")}GenRank.com {m.genrank.categoryName} {m.genrank.rank}위</a>
+      {from(m) && <p>{from(m)} 창밖으로 보임</p>}
+      <a href={m.genrank.url}>GenRank.com {m.genrank.categoryName} {m.genrank.rank}위</a>
     </li>
   );
   return (

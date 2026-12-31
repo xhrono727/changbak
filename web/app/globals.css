@@ -1,600 +1,970 @@
 /*
  * 창밖의 꾸밈 규칙
- * 색: 기차표 종이, 산 먹색, 열차 창틀, 그리고 "지금 보이는 산"에만 쓰는 벽돌색 하나.
- * 글꼴: 산 이름과 제목은 Hahmlet, 시각과 설명은 IBM Plex Sans KR.
- * 나눔: 카드와 그림자 대신 기차표처럼 실선과 점선으로 나눈다. 둥근 모서리는 열차 창에만 쓴다.
+ * 화면을 위에서 아래로, 앉은 자리에서 보이는 차례대로 놓았다: 객실 벽과 창, 창턱, 선반 위 기차표, 그 아래로 노선도.
+ * 색: 객실의 회색, 표지판의 파랑, 창밖의 초록. 주황은 지금 보이는 산과 고른 것에만 쓴다.
+ * 글꼴: Pretendard 하나. 크기와 굵기로만 나눈다.
  * 휴대폰: 620px 이하 규칙은 phone.css에 모았다.
  */
 :root {
-  --paper: #ece9de;
-  --ink: #23302f;
-  --soft: #5b6764;
-  --line: #bfc1b5;
-  --mark: #b8330f;
-  --frame: #2c3938;
+  --ink: #14202b;
+  --soft: #4b5863;
+  --wall: #e6e9eb;
+  --frame: #aeb6bd;
+  --tray: #46525c;
+  --blue: #0a58a8;
+  --now: #e8421a;
+  --land: #eef4ea;
+  --line: #ccd3d8;
 }
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: #fff;
   color: var(--ink);
   font:
-    16px/1.6 var(--sans),
+    500 16px/1.55 "Pretendard Variable",
     "Apple SD Gothic Neo",
+    "Noto Sans KR",
     sans-serif;
+  letter-spacing: -0.015em;
   word-break: keep-all;
   overflow-wrap: anywhere;
-}
-header,
-main,
-footer {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding-top: 18px;
 }
 a {
   color: inherit;
   text-underline-offset: 3px;
   text-decoration-thickness: 1px;
 }
-.mark {
-  font: 600 24px var(--serif);
-  text-decoration: none;
-}
-nav {
-  display: flex;
-  gap: 18px;
-  font-size: 15px;
-}
-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+p {
+  margin: 0;
 }
 h1,
-h2 {
-  font-family: var(--serif), serif;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+h2,
+h3 {
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.intro {
-  margin: 26px 0 18px;
-}
-h1 {
-  font-size: clamp(28px, 5.4vw, 46px);
-  margin: 0 0 8px;
-}
-.intro p {
+ul,
+ol {
+  list-style: none;
   margin: 0;
-  max-width: 38em;
-  color: var(--soft);
+  padding: 0;
 }
 button,
 select,
 input {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 button,
 .do a,
 .go {
   display: inline-block;
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid var(--ink);
-  background: none;
-  border-radius: 3px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--wall);
+  font-weight: 700;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
-button.main {
-  background: var(--ink);
-  color: var(--paper);
+button.main,
+.go {
+  background: var(--blue);
+  color: #fff;
 }
 button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid var(--mark);
+  outline: 3px solid var(--now);
   outline-offset: 2px;
 }
-/* ==== 첫 화면: 노선, 담아 둔 기차, 기차표, 앉을 쪽 ==== */
-.lines {
-  gap: 22px;
-  margin-bottom: 14px;
-  font-size: 17px;
-  flex-wrap: wrap;
-}
-.lines a {
-  padding: 4px 0;
-  text-decoration: none;
-  color: var(--soft);
-}
-.lines [aria-current] {
-  color: var(--ink);
-  font-weight: 600;
-  border-bottom: 3px solid var(--mark);
-}
-.ticket {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.25fr 1fr 1fr;
-  border-top: 2px solid var(--ink);
-  border-bottom: 1px solid var(--line);
-}
-.ticket label {
-  display: block;
-  padding: 8px 10px 6px 0;
-  min-width: 0;
-}
-.ticket label + label {
-  padding-left: 12px;
-  border-left: 1px dashed var(--line);
-}
-.ticket span {
-  display: block;
-  font-size: 13px;
-  color: var(--soft);
-}
-.ticket select,
-.ticket input {
+.in,
+header,
+footer {
   width: 100%;
-  min-width: 0;
-  height: 44px;
-  border: 0;
-  background: none;
-  padding: 0;
-  font-size: 18px;
-  font-weight: 600;
-  border-radius: 0;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: 24px;
 }
-.hint {
-  margin: 8px 0 0;
-  font-size: 14px;
+/* ==== 객실 벽과 창 ==== */
+body > header {
+  max-width: none;
+  background: var(--wall);
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 58px;
+  padding-inline: max(24px, calc((100% - 1072px) / 2));
+}
+.mark {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+}
+header nav {
+  display: flex;
+  gap: 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+header nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+header nav a:hover {
+  text-decoration: underline;
+}
+.car {
+  background: var(--wall);
+}
+.intro,
+.car > .saved,
+.car > .notice,
+.window {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-inline: 24px;
+}
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+  padding-block: 4px 14px;
+}
+.intro h1 {
+  font-size: 25px;
+}
+.intro p {
+  font-weight: 500;
   color: var(--soft);
+}
+.pane {
+  position: relative;
+  padding: 12px;
+  background: var(--frame);
+  border-radius: 58px;
+}
+.pane canvas {
+  display: block;
+  width: 100%;
+  height: clamp(400px, 50vh, 500px);
+  border: 5px solid #1b2329;
+  border-radius: 46px;
+  background: #1e6eb0;
 }
 .answer {
-  margin: 16px 0 0;
+  position: absolute;
+  top: 44px;
+  left: 54px;
+  right: 54px;
+  color: #fff;
+  pointer-events: none;
 }
 .answer h2 {
-  font-size: clamp(25px, 4vw, 36px);
-  margin: 0;
-  color: var(--mark);
+  font-size: clamp(46px, 5.4vw, 64px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+}
+.answer h2[data-long] {
+  font-size: clamp(30px, 3.6vw, 42px);
 }
 .answer p {
-  margin: 2px 0 0;
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 600;
 }
-.answer .best {
+.glass {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 38px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.sides {
+  display: flex;
+  background: #fff;
+  border-radius: 24px;
+  padding: 3px;
+}
+.sides button {
+  min-height: 42px;
+  padding: 6px 16px;
+  border-radius: 21px;
+  background: none;
+}
+.sides [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.run {
+  min-height: 48px;
+  padding-inline: 24px;
+  border-radius: 24px;
+  background: #fff;
+}
+.overlay {
+  position: absolute;
+  inset: 45% 40px auto;
+  text-align: center;
+  color: #fff;
+  font-weight: 600;
+}
+.overlay button {
+  margin-top: 10px;
+  color: var(--ink);
+}
+/* 창턱: 산이 보이는 구간과 터널, 지금 보이는 산 */
+.rail {
+  position: relative;
+  height: 66px;
+  margin: 14px 10px 0;
+}
+.rail svg {
+  display: block;
+  width: 100%;
+  height: 42px;
+}
+.rail .on {
+  fill: var(--now);
+}
+.rail .off {
+  fill: #9aa7b1;
+}
+.rail .night {
+  fill: #c9d0d5;
+}
+.rail .track {
+  fill: #fff;
+}
+.rail .tunnel {
+  fill: #1c252c;
+}
+.rail .head {
+  position: absolute;
+  top: 0;
+  width: 14px;
+  height: 42px;
+  margin-left: -7px;
+  border-radius: 7px;
+  background: #fff;
+  border: 3px solid var(--ink);
+}
+.rail input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.rail:has(input:focus-visible) svg {
+  outline: 3px solid var(--now);
+  outline-offset: 4px;
+}
+.rail li {
+  position: absolute;
+  top: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.window figcaption {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 14px;
-  margin: 0;
+  align-items: baseline;
+  gap: 0 16px;
+  padding: 8px 10px 20px;
+}
+.window figcaption button {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  background: var(--ink);
+  color: #fff;
+}
+.window strong {
+  max-width: calc(100% - 130px);
+  color: var(--ink);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+.window figcaption span {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.window figcaption p {
+  flex-basis: 100%;
+}
+.best {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
   font-size: 15px;
 }
-.answer .from {
-  margin: 0;
+.best a {
+  font-weight: 700;
+}
+.from {
   font-size: 13px;
   color: var(--soft);
-}
-.keep {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-.keep button {
-  flex: none;
-}
-.keep span {
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--soft);
-}
-.answer [aria-pressed="true"] {
-  border-style: dashed;
 }
 .saved {
-  border-top: 2px solid var(--ink);
-  margin: 0 0 16px;
+  padding-bottom: 12px;
 }
 .saved h2 {
-  font: 600 15px var(--sans);
-  letter-spacing: 0;
-  margin: 8px 0 0;
-  color: var(--soft);
-}
-.saved ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  font-size: 15px;
+  letter-spacing: -0.02em;
 }
 .saved li {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid #c3cad0;
+}
+.saved h2 + ul {
+  margin-top: 4px;
 }
 .saved a {
   padding: 10px 0;
   text-decoration: none;
 }
 .saved b {
-  font: 600 18px var(--serif);
+  font-size: 18px;
+  font-weight: 800;
 }
 .saved span {
-  color: var(--mark);
+  color: var(--blue);
+  font-weight: 700;
   white-space: nowrap;
 }
 .saved li button {
-  border: 0;
+  background: none;
   padding: 9px 0;
   font-size: 14px;
   color: var(--soft);
   white-space: nowrap;
 }
-/* ==== 열차 창: 앉은 쪽에서 보이는 능선 ==== */
-.window {
-  position: relative;
-  margin: 14px 0 0;
+.notice {
+  padding-bottom: 14px;
+  font-weight: 600;
 }
-.window canvas {
-  display: block;
-  width: 100%;
-  height: clamp(300px, 46vw, 470px);
-  border: 10px solid var(--frame);
-  border-radius: 30px;
-  background: #d9e0de;
+.notice button {
+  margin-top: 10px;
+  background: var(--ink);
+  color: #fff;
 }
-.window figcaption {
+/* ==== 선반 위 기차표 ==== */
+.tray {
+  background: var(--tray);
+  color: #fff;
+  border-top: 10px solid #f7f8f9;
+}
+.tray .in {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  gap: 0 56px;
+  align-items: center;
+  padding-block: 18px 30px;
+}
+.lines {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 20px;
-  padding: 10px 2px 0;
+  gap: 22px;
+  margin-bottom: 8px;
 }
-.window strong {
-  font: 600 21px/1.35 var(--serif);
+.lines a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: #ced6dc;
+  text-decoration: none;
 }
-.window figcaption span {
-  font-size: 14px;
+.lines [aria-current] {
+  color: #fff;
+  box-shadow: inset 0 -3px #fff;
+}
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.ticket span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--soft);
-  align-self: center;
+}
+.ticket label {
+  display: block;
+  min-width: 0;
+}
+.ticket .day {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  background: var(--blue);
+  color: #fff;
+}
+.ticket .day span {
+  color: #fff;
+  font-size: 14px;
+}
+.ticket select,
+.ticket input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   font-variant-numeric: tabular-nums;
 }
-.overlay {
-  position: absolute;
-  inset: 0 0 60px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  text-align: center;
-  padding: 30px;
-  margin: 0;
+.ticket .day input {
+  width: auto;
+  height: 44px;
+  font-weight: 700;
+  color-scheme: dark;
 }
-.sides {
+.ticket .leg {
+  padding: 14px 0 12px 18px;
+}
+.ticket .to + .leg {
+  padding: 14px 18px 12px 0;
+}
+.ticket .leg label + label {
+  margin-top: 6px;
+}
+.ticket select {
+  appearance: none;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  cursor: pointer;
+}
+.ticket .leg input {
+  font-size: 20px;
+  font-weight: 700;
+}
+.ticket .to {
+  width: 20px;
+  margin-top: 40px;
+  fill: var(--blue);
+}
+.stub {
+  grid-column: 1 / -1;
   display: flex;
-  margin-top: 14px;
+  align-items: center;
+  gap: 14px;
+  margin: 0 18px;
+  padding: 10px 0;
+  border-top: 3px dotted #b9c1c9;
 }
-.sides button {
-  flex: 1;
+.stub button {
+  flex: none;
+  min-height: 42px;
+  padding: 8px 14px;
 }
-.sides button + button {
-  border-left: 0;
-}
-.sides button:first-child {
-  border-radius: 3px 0 0 3px;
-}
-.sides button:last-child {
-  border-radius: 0 3px 3px 0;
-}
-.sides [aria-pressed="true"] {
+.stub [aria-pressed="true"] {
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
 }
-/* ==== 노선 띠: 산이 보이는 구간과 터널 ==== */
-.rail {
-  position: relative;
-  margin: 12px 0 0;
-  height: 78px;
+.hint {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #dde3e7;
 }
-.rail svg {
-  width: 100%;
-  height: 48px;
-  display: block;
+.aboard h2 {
+  font-size: 30px;
 }
-.rail .on {
-  fill: var(--mark);
+.aboard p {
+  max-width: 27em;
+  min-height: 3.1em;
+  margin: 8px 0 14px;
 }
-.rail .off {
-  fill: #9da69f;
+.aboard button {
+  background: #fff;
+  color: var(--ink);
 }
-.rail .night {
-  fill: #cfcfc4;
+.aboard [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
 }
-.rail .track {
-  fill: #9da69f;
-}
-.rail .tunnel {
-  fill: var(--ink);
-}
-.rail .head {
-  fill: var(--ink);
-}
-.rail input {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 48px;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-}
-.rail:has(input:focus-visible) svg {
-  outline: 3px solid var(--mark);
-  outline-offset: 2px;
-}
-.rail ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.rail li {
-  position: absolute;
-  top: 50px;
-  font-size: 13px;
-  color: var(--soft);
-  white-space: nowrap;
-}
-.play {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.say {
-  min-height: 1.6em;
-  margin: 8px 0 0;
-  font-size: 15px;
-}
-/* ==== 보이는 산과 시각 ==== */
-.verdict {
-  margin-top: 34px;
-  border-top: 2px solid var(--ink);
+/* ==== 선로를 따라 내려가는 노선도 ==== */
+.verdict > .in:first-child {
+  padding-block: 40px 22px;
 }
 .verdict h2 {
-  font-size: clamp(25px, 4vw, 36px);
-  margin: 16px 0 4px;
+  font-size: clamp(28px, 4vw, 40px);
 }
-.verdict > p {
-  margin: 0;
-  max-width: 42em;
-}
-.table {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0 36px;
-  margin-top: 20px;
-}
-.table h3 {
-  margin: 0;
-  padding-bottom: 6px;
-  font-size: 16px;
-  color: var(--soft);
-}
-.table [data-on] h3 {
-  color: var(--mark);
-}
-.table ul,
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.table li {
-  border-top: 1px solid var(--line);
-  padding: 4px 0 8px;
-}
-.table li button {
-  display: grid;
-  grid-template-columns: 62px 1fr auto;
-  align-items: baseline;
-  width: 100%;
-  border: 0;
-  padding: 6px 0 0;
-  text-align: left;
-  min-height: 40px;
-}
-.table time {
-  font-variant-numeric: tabular-nums;
-}
-.table b {
-  font: 600 21px var(--serif);
-}
-.table li span {
-  font-size: 14px;
-  color: var(--soft);
-}
-.table li a {
-  margin-left: 62px;
-  font-size: 13px;
-  color: var(--soft);
-}
-.table [data-night] b {
-  color: var(--soft);
-  font-weight: 400;
-}
-details {
-  margin-top: 10px;
-  border-top: 1px solid var(--line);
-}
-summary {
-  min-height: 44px;
-  padding: 10px 0;
-  cursor: pointer;
-  font-size: 15px;
-  color: var(--soft);
-}
-.window figcaption a {
-  flex-basis: 100%;
-  font-size: 13px;
-  color: var(--soft);
-}
-.top-three .list {
-  margin: 0;
-}
-.top-three .list p {
-  grid-column: 1/-1;
-  margin: 0;
-  font-size: 15px;
-}
-.top-three .heights { margin: 14px 0 0; }
-.hidden-list,
-main > .top-three {
-  margin-top: 44px;
-  border-top: 2px solid var(--ink);
-}
-.hidden-list h2,
-main > .top-three h2 {
-  font-size: clamp(22px, 3.4vw, 30px);
-  margin: 16px 0 4px;
-}
-.hidden-list > p {
-  margin: 0 0 14px;
-}
-.table .none {
-  padding: 12px 0;
-  color: var(--soft);
-}
-.empty {
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 20px;
+.verdict h2 + p {
+  margin-top: 6px;
+  max-width: 44em;
 }
 .empty p {
-  margin: 0 0 14px;
-  max-width: 42em;
+  margin-bottom: 16px;
+}
+.map {
+  background: var(--land);
+  padding: 14px 24px 34px;
+}
+.ends {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 8px 0;
+  color: var(--blue);
+  background: var(--land);
+}
+.route {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 6px 0;
+}
+.route::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 12px;
+  margin-left: -6px;
+  background: var(--blue);
+}
+.route::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  margin-left: -1.5px;
+  border-left: 3px dashed #fff;
+}
+.stop {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 3px 14px;
+  border: 3px solid var(--blue);
+  border-radius: 20px;
+  background: #fff;
+  font-size: 15px;
+}
+.stop b {
+  font-weight: 800;
+}
+.stop time {
+  font-variant-numeric: tabular-nums;
+  color: var(--soft);
+}
+.stop[data-end] {
+  background: var(--blue);
+  color: #fff;
+  font-size: 18px;
+}
+.stop[data-end] time {
+  color: #fff;
+}
+.hill {
+  position: relative;
+  width: calc(50% - 34px);
+  padding: 14px 0;
+}
+.hill[data-side="R"] {
+  margin-left: auto;
+}
+.hill::before,
+.hill::after {
+  content: "";
+  position: absolute;
+  top: 84px;
+  background: var(--soft);
+}
+.hill::before {
+  width: 28px;
+  height: 3px;
+  margin-top: 9px;
+}
+.hill::after {
+  width: 22px;
+  height: 22px;
+  z-index: 1;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}
+.hill[data-side="L"]::before {
+  left: 100%;
+}
+.hill[data-side="R"]::before {
+  right: 100%;
+}
+.hill[data-side="L"]::after {
+  right: -45px;
+}
+.hill[data-side="R"]::after {
+  left: -45px;
+}
+.hill[data-now]::before,
+.hill[data-now]::after {
+  background: var(--now);
+}
+.hill button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  text-align: left;
+}
+.outline {
+  display: block;
+  width: 100%;
+  height: 78px;
+}
+.outline .near {
+  fill: #1f6b45;
+}
+.outline .mid {
+  fill: #5fa06f;
+}
+.outline .far {
+  fill: #a9cbb0;
+}
+.outline .peak {
+  fill: var(--now);
+}
+.hill .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 8px;
+  margin-top: 5px;
+  line-height: 1.25;
+}
+.hill b {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+.hill time {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+.hill[data-now] time {
+  color: #bf330f;
+}
+.hill .len {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+}
+.hill > a {
+  font-size: 13px;
+  color: var(--soft);
+}
+.hill[data-night] .outline path {
+  fill: #a7b1ad;
+}
+.city {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 12px 18px;
+  background: #dbe3dc;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.city > p {
+  grid-column: 1 / -1;
+}
+.city details[open] {
+  grid-column: 1 / -1;
+}
+.city summary {
+  min-height: 44px;
+  padding: 11px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+.city li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.city li button {
+  min-height: 42px;
+  padding: 6px 0;
+  background: none;
+  text-align: left;
+}
+.city li a {
+  font-size: 13px;
+  white-space: nowrap;
 }
 .do {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  padding-top: 26px;
 }
-.verdict .src,
 .src {
   font-size: 14px;
   color: var(--soft);
-  margin-top: 20px;
 }
-.notice {
-  border-left: 0;
-  border-top: 1px solid var(--mark);
-  border-bottom: 1px solid var(--mark);
-  padding: 10px 0;
-  margin: 0 0 16px;
+.verdict > .src {
+  padding-block: 16px 0;
 }
-.notice p {
-  margin: 0;
+.verdict > .src:first-child {
+  padding-top: 24px;
 }
-.notice button {
-  margin-top: 10px;
+/* ==== 역 전광판: 내리는 역마다 앉을 쪽 ==== */
+.board {
+  margin-top: 48px;
+  padding: 34px max(24px, calc((100% - 1072px) / 2)) 38px;
+  background: #11181d;
+  color: #fff;
+}
+.board h2 {
+  font-size: clamp(26px, 3.4vw, 34px);
+}
+.board > p {
+  margin-top: 4px;
+  color: #c4ccd2;
+}
+.seats {
+  margin: 18px 0 22px;
+  columns: 2;
+  column-gap: 48px;
+}
+.seats li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  break-inside: avoid;
+  border-bottom: 1px solid #36424b;
+}
+.seats a {
+  padding: 9px 0;
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.seats a:hover {
+  text-decoration: underline;
+}
+.seats span {
+  color: #ffc53d;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 /* ==== 산 목록과 산마다의 설명 ==== */
+.hidden-list,
+main > .top-three {
+  max-width: 1120px;
+  margin: 52px auto 0;
+  padding-inline: 24px;
+}
+.page .hidden-list,
+.page .top-three {
+  margin-top: 40px;
+  padding: 0;
+}
+.hidden-list h2,
+.top-three h2,
+.page h2 {
+  font-size: clamp(23px, 3vw, 30px);
+}
+.hidden-list > p {
+  margin-top: 6px;
+}
 .page {
-  max-width: 720px;
-  padding: 28px 0 0;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 36px 24px 0;
 }
 .page h1 {
-  font-size: clamp(27px, 5vw, 40px);
+  font-size: clamp(31px, 5.4vw, 48px);
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+}
+.page h1 + p {
+  margin-top: 12px;
 }
 .page h2 {
-  font-size: 23px;
-  margin: 32px 0 6px;
+  margin-top: 40px;
+}
+.page p + p {
+  margin-top: 8px;
+}
+.page h2 + p {
+  margin-top: 6px;
+}
+.page > p > .go,
+.page > button {
+  margin-top: 30px;
+}
+.crumb {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.list {
+  margin-top: 14px;
 }
 .list li {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 14px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 16px;
   align-items: baseline;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
-  padding: 9px 0;
 }
 .list li > a:first-child {
-  font: 600 20px var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
 }
 .list span {
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
 .list li > a:last-child {
-  grid-column: 1/-1;
+  grid-column: 1 / -1;
+  justify-self: start;
   font-size: 13px;
   color: var(--soft);
-  justify-self: start;
+}
+.list li > p {
+  grid-column: 1 / -1;
+}
+.list.hills li {
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  gap: 0 18px;
+}
+.list.hills .outline {
+  grid-row: 1 / 3;
+  align-self: center;
+  height: 50px;
+}
+.list.hills li > a:nth-of-type(1) {
+  font-size: 22px;
+  font-weight: 800;
+}
+.list.hills li > a:last-child {
+  grid-column: 2 / -1;
+}
+.heights {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.page figure {
+  margin: 20px 0;
+}
+.look .outline {
+  height: 190px;
+  background: #cfe3ee;
+}
+figcaption {
+  font-size: 14px;
+  color: var(--soft);
+}
+.page figcaption {
+  margin-top: 8px;
 }
 table {
   width: 100%;
+  margin-top: 14px;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 th,
 td {
+  padding: 10px 8px 10px 0;
   text-align: left;
-  padding: 9px 8px 9px 0;
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 th {
   font-size: 14px;
   color: var(--soft);
-  border-top: 0;
-}
-.section {
-  margin: 18px 0;
 }
 .section svg {
+  background: #cfe3ee;
   width: 100%;
   height: auto;
   overflow: visible;
 }
 .section text {
-  font: 14px var(--sans);
+  font-size: 15px;
+  font-weight: 600;
   fill: var(--ink);
 }
 .section .wall {
-  fill: var(--mark);
-  font-weight: 600;
+  fill: #bf330f;
+  font-weight: 800;
 }
 .land {
-  fill: #7d8a84;
+  fill: #1f6b45;
+}
+.foot {
+  fill: #fff;
 }
 .sight {
-  stroke: var(--mark);
-  stroke-width: 2;
+  stroke: var(--now);
+  stroke-width: 3;
 }
 .eye {
-  fill: var(--mark);
-}
-.section figcaption {
-  font-size: 14px;
-  color: var(--soft);
+  fill: var(--now);
 }
 footer {
-  margin-top: 56px;
-  padding-bottom: 40px;
+  max-width: none;
+  margin-top: 64px;
+  padding: 24px max(24px, calc((100% - 1072px) / 2)) 40px;
+  background: var(--wall);
   font-size: 13px;
   color: var(--soft);
-}
-footer p {
-  margin: 2px 0;
-}
-.seats + .go {
-  margin-top: 18px;
 }

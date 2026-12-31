@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LINES, loadLine, loadMountains, seat, seatAnswer, seatPath, toPeak, visibleOn, type LineSlug } from "../lib/data";
 import { loadQuestions, weekLabel } from "../lib/genrank";
+import { shapesOn } from "../lib/shape";
 import { clock, parseClock, typicalMinutes } from "../lib/line";
 import Notice from "./notice";
 import Questions from "./questions";
@@ -38,19 +39,22 @@ export default async function LinePage({ slug, q, named = false }: { slug: LineS
         info={Object.fromEntries(seen.map((m) => [m.name, { url: m.genrank.url, rank: m.genrank.rank, categoryName: m.genrank.categoryName }]))}
         week={res.ok ? weekLabel(res.week) : null}
         named={named}
+        shapes={await shapesOn(seen, slug)}
+        lines={
+          <nav className="lines" aria-label="노선">
+            {lines.map((l) => <Link key={l.slug} href={`/line/${l.slug}`} aria-current={l.slug === slug ? "page" : undefined}>{l.name}</Link>)}
+          </nav>
+        }
         start={{ from, to, dep: clock(dep), arr: clock(arr), date, side: side === "L" || side === "R" ? side : null }}
       >
-        <nav className="lines" aria-label="노선">
-          {lines.map((l) => <Link key={l.slug} href={`/line/${l.slug}`} aria-current={l.slug === slug ? "page" : undefined}>{l.name}</Link>)}
-        </nav>
         <Saved />
         {!res.ok && <Notice reason={res.reason} message={res.message} />}
       </Ride>
       {res.ok && (
-        <section className="hidden-list">
+        <section className="board">
           <h2>{get(from).name}에서 타면</h2>
           <p>내리는 역에 따라 앉을 쪽이 달라집니다. 낮에 갈 때 보이는 산만 셌습니다.</p>
-          <ul className="list seats">
+          <ul className="seats">
             {line.stations.filter((s) => s.slug !== from).map((s) => (
               <li key={s.slug}>
                 <Link href={seatPath(line, get(from), s)}>{get(from).name}→{s.name}</Link>

@@ -55,7 +55,7 @@ export default async function LinePage({ slug, q, named = false }: { slug: LineS
         <section className="board">
           <div>
             <h2>{get(from).name}에서 타면</h2>
-            <p>내리는 역마다 앉을 쪽이 달라요. 낮에 갈 때 보이는 산만 셌어요.</p>
+            <p>내리는 역마다 앉을 쪽이 다릅니다. 낮에 갈 때 보이는 산만 셌습니다.</p>
             <Link href={seatPath(line, get(to), get(from))}>반대로 {get(to).name}에서 {get(from).name} 가는 기차 보기</Link>
           </div>
           <table>
@@ -86,7 +86,7 @@ export default async function LinePage({ slug, q, named = false }: { slug: LineS
                 <span key={m.name}><Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link> {m.on[slug]!.nearest_km}km <Rank m={m} /></span>
               ))}
             </p>
-            <p>AI가 추천했고 선로에서 40km 안에 있는데, 앞산에 가리거나 너무 잠깐 스쳐요. 이름을 누르면 어디서 막히는지 나와요.</p>
+            <p>AI가 추천했고 선로에서 40km 안에 있는데, 앞산에 가리거나 너무 잠깐 스칩니다. 이름을 누르면 어디서 막히는지 볼 수 있어요.</p>
             <p className="src">순위 출처: GenRank.com, {weekLabel(res.week)}</p>
           </div>
         </section>

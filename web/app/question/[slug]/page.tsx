@@ -34,7 +34,7 @@ export default async function Page({ params }: Props) {
   const { slug } = await params;
   const [{ res, questions, q }, ...lines] = await Promise.all([find(slug), ...LINES.map((l) => loadLine(l))]);
   if (!res.ok) return <div className="page"><h1>AI가 답한 산, 기차에서 보일까</h1><Notice reason={res.reason} message={res.message} /></div>;
-  if (!questions.length) return <div className="page"><h1>AI가 답한 산, 기차에서 보일까</h1><p>GenRank.com에서 이 질문의 답을 아직 못 받았어요. 잠시 뒤에 새로 고침 하거나 <Link href="/mountain">산 목록</Link>을 봐 주세요.</p></div>;
+  if (!questions.length) return <div className="page"><h1>AI가 답한 산, 기차에서 보일까</h1><p>GenRank.com에서 이 질문의 답을 아직 받지 못했습니다. 잠시 뒤에 새로 고침 하거나 <Link href="/mountain">산 목록</Link>을 봐 주세요.</p></div>;
   if (!q) notFound();
   const all = answered(q, res.mountains);
   const seen = all.filter((a) => isVisible(a.m));
@@ -42,14 +42,14 @@ export default async function Page({ params }: Props) {
   const Row = ({ m, count }: { m: Mountain; count: number }) => (
     <li>
       <Link href={`/mountain/${encodeURIComponent(m.name)}`}>{m.name}</Link> <Rank m={m} />
-      <p>AI {q.ais}곳 중 {count}곳이 꼽았고, {from(m) ? `${from(m)}에서 보여요.` : "기차에서는 안 보여요."}</p>
+      <p>AI {q.ais}곳 중 {count}곳이 꼽았고, {from(m) ? `${from(m)}에서 보입니다.` : "기차에서는 안 보입니다."}</p>
     </li>
   );
   return (
     <div className="page">
       <p className="crumb"><Link href="/mountain">산 목록</Link></p>
       <h1>{q.text}</h1>
-      <p>이 질문에 AI {q.ais}곳이 꼽은 산은 모두 {all.length}곳이에요. {seen.length ? `그중 ${seen.length}곳이 용산~목포나 서울~부산 고속열차에서 보여요.` : "용산~목포나 서울~부산 고속열차에서 보이는 산은 없어요."} 둘레길이나 코스 이름은 빼고 셌어요.</p>
+      <p>이 질문에 AI {q.ais}곳이 꼽은 산은 모두 {all.length}곳입니다. {seen.length ? `그중 ${seen.length}곳이 용산~목포나 서울~부산 고속열차에서 보입니다.` : "용산~목포나 서울~부산 고속열차에서 보이는 산은 없습니다."} 둘레길이나 코스 이름은 빼고 셌습니다.</p>
       <p className="src">출처: <a href={questionUrl(q.slug)}>GenRank.com 답변 원문</a>, {weekLabel(res.week)}</p>
       {seen.length > 0 && <><h2>기차에서 보이는 산</h2><ul className="asked-in">{seen.map((a) => <Row key={a.m.name} {...a} />)}</ul></>}
       {seen.length < all.length && <><h2>안 보이는 산</h2><ul className="asked-in">{all.filter((a) => !isVisible(a.m)).map((a) => <Row key={a.m.name} {...a} />)}</ul></>}

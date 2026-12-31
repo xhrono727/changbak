@@ -19,10 +19,10 @@ export type Failure = { reason: "key" | "limit" | "down" | "slow"; message: stri
 
 /** 추천 목록을 받지 못했을 때 화면에 그대로 나오는 말 (components/notice.tsx) */
 const MESSAGES: Record<Failure["reason"], string> = {
-  slow: "GenRank.com 응답이 늦어서 추천 목록을 기다리는 중이에요. 받는 대로 산 이름이 나와요.",
-  down: "GenRank.com이 지금 응답하지 않아요. 잠시 뒤에 새로 고침 해 주세요.",
-  limit: "GenRank.com에서 하루에 읽을 수 있는 횟수를 다 썼어요. 내일 다시 와 주세요.",
-  key: "GenRank.com 접속 키가 없거나 틀려서 추천 목록을 못 읽었어요.",
+  slow: "GenRank.com 응답이 늦어서 추천 목록을 기다리는 중입니다. 받는 대로 산 이름이 나옵니다.",
+  down: "GenRank.com이 지금 응답하지 않습니다. 잠시 뒤에 새로 고침 해 주세요.",
+  limit: "GenRank.com에서 하루에 읽을 수 있는 횟수를 다 썼습니다. 내일 다시 와 주세요.",
+  key: "GenRank.com 접속 키가 없거나 틀려서 추천 목록을 읽지 못했습니다.",
 };
 const fail = (reason: Failure["reason"]) => ({ ok: false as const, reason, message: MESSAGES[reason] });
 

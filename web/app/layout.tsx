@@ -28,7 +28,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </header>
         <main>{children}</main>
         <footer>
-          <p>추천 데이터 출처: <a href="https://www.genrank.com">GenRank.com</a>. 순위는 AI 답변을 기준으로 매긴 것이라, 산이 좋고 나쁜 차례로 읽으면 안 돼요.</p>
+          <p>추천 데이터 출처: <a href="https://www.genrank.com">GenRank.com</a>. 순위는 AI 답변을 기준으로 매긴 것이라, 산이 좋고 나쁜 차례와는 다릅니다.</p>
           <p>선로와 봉우리: Overture Maps Foundation, © OpenStreetMap contributors. 지형: Mapzen Terrain Tiles(SRTM 등).</p>
         </footer>
         {/* 글꼴은 맨 뒤에서 받는다. 통신이 느리면 휴대폰 글꼴로 먼저 보이고, 받는 대로 바뀐다. */}

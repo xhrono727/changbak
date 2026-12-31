@@ -16,7 +16,7 @@ export default function Questions({ questions, mountains, week, title }: { quest
             return (
               <li key={q.slug}>
                 <Link href={`/question/${q.slug}`}>{q.text}</Link>
-                <p>{n ? `AI가 꼽은 산 ${all.length}곳 중 ${n}곳이 기차에서 보여요.` : `AI가 꼽은 산 ${all.length}곳은 기차에서 안 보여요.`} <a href={questionUrl(q.slug)}>AI 답변 원문</a></p>
+                <p>{n ? `AI가 꼽은 산 ${all.length}곳 중 ${n}곳이 기차에서 보입니다.` : `AI가 꼽은 산 ${all.length}곳은 기차에서 안 보입니다.`} <a href={questionUrl(q.slug)}>AI 답변 원문</a></p>
               </li>
             );
           })}

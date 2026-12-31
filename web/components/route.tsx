@@ -54,7 +54,7 @@ export default function Route({ line, trip, all, info, shapes, now, isLit, go }:
           return (
             <li key="city" className="city" style={{ marginTop: gap }}>
               <Flats />
-              <p>{cityName} 사이에도 산이 있지만 건물에 가릴 수 있어서 셈에서 뺐어요.</p>
+              <p>{cityName} 사이에도 산이 있지만 건물에 가릴 수 있어서 셈에서 뺐습니다.</p>
               {(["L", "R"] as Side[]).map((sd) => {
                 const list = it.city!.filter((s) => s.side === sd);
                 return (

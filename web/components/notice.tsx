@@ -18,10 +18,10 @@ export default function Notice({ reason, message }: Failure) {
     return () => clearTimeout(t);
   }, [waiting, tried, router]);
 
-  const text = reason === "slow" && !waiting ? "GenRank.com 응답이 계속 늦어요. 조금 있다가 다시 받아 주세요." : message;
+  const text = reason === "slow" && !waiting ? "GenRank.com 응답이 계속 늦습니다. 조금 있다가 다시 받아 주세요." : message;
   return (
     <div className="notice" role={reason === "slow" ? "status" : "alert"}>
-      <p>{text} 그동안 창에는 지도에 있는 봉우리 이름만 나와요.</p>
+      <p>{text} 그동안 창에는 지도에 있는 봉우리 이름만 나옵니다.</p>
       {reason === "slow" && !waiting && <button onClick={() => setTried(0)}>다시 받기</button>}
     </div>
   );

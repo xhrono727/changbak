@@ -32,8 +32,8 @@ export default async function Page() {
   const shapes = await Promise.all(seen.map((m) => mainShape(m, LINES.find((l) => m.on[l]?.spans.length)!)));
   return (
     <div className="page">
-      <h1>AI가 추천한 산 {res.mountains.length}곳 중 {seen.length}곳이 기차에서 보여요</h1>
-      <p>용산~목포, 서울~부산 고속열차에서 창밖을 볼 때예요. 능선은 그 산이 창에서 가장 잘 드러나는 자리의 실제 지형이고, 주황색 표시가 정상이에요.</p>
+      <h1>AI가 추천한 산 {res.mountains.length}곳 중 {seen.length}곳이 기차에서 보입니다</h1>
+      <p>용산~목포, 서울~부산 고속열차에서 창밖을 볼 때 기준입니다. 능선은 그 산이 창에서 가장 잘 드러나는 자리의 실제 지형이고, 주황색 표시가 정상입니다.</p>
       <p className="src">산 목록과 순위 출처: <a href={categoryUrl("places-travel-mountains")}>GenRank.com 산 및 등산로</a>, {weekLabel(res.week)}</p>
       <ul className="hills">
         {seen.map((m, i) => (

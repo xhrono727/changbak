@@ -919,12 +919,19 @@ main:has(.tabbar [data-tab="ticket"][aria-selected="true"], .tabbar [data-tab="s
 }
 .top-three li {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 64px minmax(0, 1fr);
   align-items: baseline;
   margin-bottom: 16px;
 }
 .top-three .rank {
   font: 400 24px var(--sign);
+}
+.top-three .rank small {
+  display: block;
+  font: 700 14px/1.2 "Pretendard Variable", sans-serif;
+}
+.rank small {
+  font-size: inherit;
 }
 .top-three li p a {
   display: block;
@@ -974,6 +981,10 @@ main:has(.tabbar [data-tab="ticket"][aria-selected="true"], .tabbar [data-tab="s
 }
 .names span {
   white-space: nowrap;
+}
+.names .rank {
+  display: block;
+  width: fit-content;
 }
 .names .rank,
 .asked-in .rank,

@@ -414,13 +414,13 @@ export default function Ride({ line, picks, info, week, named, shapes, lines, ai
             {week && all.length === 0 && <Empty line={line} trip={trip} />}
             {all.length > 0 && <button onClick={jump} disabled={!all.some((s) => s.side === side)}>다음 산으로</button>}
             {(all.length > 0 || !week) && <strong>{headline}</strong>}
-            <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}{now && !tunnel && !dark && !best.some((s) => s.name === nowSeen[0].name) && <>, <a href={now.url} target="_blank" rel="noreferrer" title={`GenRank.com ${now.categoryName} ${now.rank}위`}>{now.rank}위</a></>}</span>
+            <span>{clock(m)} {lastSt ? `${lastSt.name}에서 ${Math.abs(km - lastSt.km).toFixed(0)}km` : `${km.toFixed(0)}km`}{now && !tunnel && !dark && !best.some((s) => s.name === nowSeen[0].name) && <>, <a href={now.url} target="_blank" rel="noreferrer" title={`GenRank.com ${now.categoryName} ${now.rank}위`}>GenRank {now.rank}위</a></>}</span>
             {say && <p className="live" aria-hidden="true">{say}</p>}
             {week && best.length > 0 && (
               <p className="best">
                 크게 보이는 산{" "}
                 {best.map((s) => (
-                  <a key={s.name} href={info[s.name].url} target="_blank" rel="noreferrer">{s.name} {info[s.name].rank}위</a>
+                  <a key={s.name} href={info[s.name].url} target="_blank" rel="noreferrer">{s.name} GenRank {info[s.name].rank}위</a>
                 ))}
               </p>
             )}
